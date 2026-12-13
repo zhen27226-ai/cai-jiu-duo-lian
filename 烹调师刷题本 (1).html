@@ -1,0 +1,1232 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>烹调师刷题本</title>
+<meta name="claude:search" content="中式烹调师理论考试刷题工具。每次从169道题库里随机抽20道选择题和判断题，点选后即时判分并显示记忆口诀，自动记录错题本，统计进度和正确率，可以错题重刷、导出错题，进度保存在本机。宣纸试卷风格，打开时有盖印的进入动画，答对答错会盖朱砂印章，带音效，有三个可选的陪练小人（冷淡少女、热情小厨师、开朗小包子）用哔哔声说话讲口诀。界面像带红笔批改的试卷，适合手机上练习。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 布局：一张宣纸试卷。顶部是卷头（标题、设置、操作），下面一题一张答题卡，朱砂印章批改 */
+:root{
+  --bg:#eeebe3; --paper:#f9f7f2; --ink:#1f1d1a; --ink2:#4a463f; --muted:#8a8478; --line:#ddd7ca;
+  --red:#b4301f; --red-soft:#f6e4de; --green:#2e6b57; --green-soft:#e3eee8; --note:#f1eee6; --gold:#b8862b;
+  --seal:var(--red); --shadow:0 1px 0 rgba(60,50,30,.06),0 14px 34px -20px rgba(60,45,20,.35);
+  --grain:.5;
+  --display:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+  --body:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#181715; --paper:#22201d; --ink:#ece6da; --ink2:#c9c2b4; --muted:#8f887b; --line:#36332e;
+  --red:#e0563f; --red-soft:#3a221c; --green:#78bfa2; --green-soft:#1d2e27; --note:#2a2723; --gold:#d9a94e;
+  --shadow:0 1px 0 rgba(255,255,255,.03),0 18px 40px -22px rgba(0,0,0,.8); --grain:.18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#181715; --paper:#22201d; --ink:#ece6da; --ink2:#c9c2b4; --muted:#8f887b; --line:#36332e;
+  --red:#e0563f; --red-soft:#3a221c; --green:#78bfa2; --green-soft:#1d2e27; --note:#2a2723; --gold:#d9a94e;
+  --shadow:0 1px 0 rgba(255,255,255,.03),0 18px 40px -22px rgba(0,0,0,.8); --grain:.18; color-scheme:dark}
+:root[data-skin="celadon"]{
+  --bg:#e2ebe7; --paper:#f3f8f5; --ink:#1b2b28; --ink2:#3d524d; --muted:#788b86; --line:#c8d8d1;
+  --red:#b0433b; --red-soft:#f5e3e0; --green:#24705f; --green-soft:#dcede6; --note:#e9f1ed; --gold:#b38a3a; --seal:#2c4f85;
+  --shadow:0 1px 0 rgba(30,60,50,.06),0 16px 36px -22px rgba(20,60,50,.4); color-scheme:light}
+.skins{grid-column:span 5;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:6px}
+.skins button{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:.88rem;text-align:left}
+.skins button i{flex:none;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.skins button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-skin]) .seal,:root:not([data-theme="light"]):not([data-skin]) .bigseal{mix-blend-mode:normal}}
+:root[data-theme="dark"]:not([data-skin]) .seal,:root[data-theme="dark"]:not([data-skin]) .bigseal{mix-blend-mode:normal}
+*{box-sizing:border-box}
+body{background:var(--noise,none) 0 0/120px 120px,var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+
+.wrap{position:relative;z-index:1;max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+
+/* 卷头 */
+header{display:flex;flex-direction:column;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{flex:none;width:44px;height:44px;border:2px solid var(--seal);border-radius:6px;color:var(--seal);font-family:var(--display);font-weight:900;
+  display:grid;place-items:center;font-size:.95rem;line-height:1.05;text-align:center;letter-spacing:.05em;transform:rotate(-4deg)}
+h1{font-family:var(--display);font-weight:900;font-size:1.55rem;margin:0;letter-spacing:.12em;line-height:1.2}
+.sub{color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+header .bar{flex-wrap:nowrap;gap:6px}
+header .bar button{padding:9px 8px;font-size:.86rem;white-space:nowrap;flex:0 1 auto}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 16px;
+  transition:transform .15s,background-color .2s,border-color .2s,color .2s,box-shadow .2s}
+*{-webkit-tap-highlight-color:transparent}
+button:focus{outline:none}
+button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (hover:none){button:focus-visible{outline:none}}
+button:not(:disabled):active{transform:scale(.96)}
+button:disabled{opacity:.4;cursor:default}
+@media (hover:hover){button:not(:disabled):hover{border-color:var(--ink2)}}
+.primary{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:600;letter-spacing:.04em}
+@media (hover:hover){.primary:not(:disabled):hover{border-color:var(--ink);box-shadow:0 6px 18px -8px rgba(0,0,0,.45)}}
+.ghost{color:var(--muted)}
+.hint{font-size:.78rem;color:var(--red)}
+
+/* 设置抽屉 */
+.picker{position:relative;flex:none}
+#cntBtn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;font-size:.85rem;color:var(--ink2)}
+#cntBtn svg{width:16px;height:16px;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+#cntBtn[aria-expanded="true"]{border-color:var(--ink);color:var(--ink)}
+#cntBtn[aria-expanded="true"] svg{transform:rotate(90deg)}
+.drawer{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(300px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--line);
+  border-radius:14px;box-shadow:0 24px 48px -16px rgba(40,30,10,.35);overflow:hidden}
+.drawer .in{padding:14px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.drawer .cap{grid-column:span 5;font-size:.75rem;color:var(--muted);letter-spacing:.1em;margin-top:4px}
+.drawer .row{grid-column:span 5;display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.drawer .in .full{grid-column:span 5}
+.drawer .in button{padding:8px 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+.drawer .in button.on{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:700}
+.switch{width:46px;height:26px;padding:0;border-radius:13px;position:relative;background:var(--line);border:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.switch.on{background:var(--red)}
+.switch.on::after{transform:translateX(20px)}
+
+/* 进度 */
+.progress{height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.progress{contain:layout paint}
+.progress i{display:block;width:0;height:100%;background:var(--ink);transition:width .6s cubic-bezier(.22,1,.36,1)}
+.meta{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.qno{font-family:var(--display);font-weight:900;color:var(--ink);font-size:2.4rem;line-height:1;letter-spacing:-.01em}
+.qno small{font-size:.95rem;color:var(--muted);font-weight:600;margin-left:4px}
+.qno em{font-style:normal;font-size:.8rem;color:var(--red);font-family:var(--body);font-weight:600;margin-right:8px;letter-spacing:.06em;vertical-align:middle}
+.right-meta{text-align:right}
+.qno.word{font-size:1.35rem;letter-spacing:.1em;white-space:nowrap}
+.flame{position:relative;display:inline-block;width:2.6em;height:2.85em;font-size:20px;vertical-align:middle;margin:-10px 6px -8px 0;flex:none}
+.flame .fw{position:absolute;inset:0;transform:scale(var(--sc,1));transform-origin:50% 100%}
+.flame.st0{--sc:.72}.flame.st1{--sc:.8}.flame.st2{--sc:.9}.flame.st3{--sc:1}.flame.st4{--sc:1.08}
+.flame .fl{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 100%;display:block}
+.flame .glow{border-radius:50%;background:#8fd4ff;opacity:.22;left:-6%;top:14%;width:112%;height:92%;animation:fglow 2.4s ease-in-out infinite}
+.flame:not(.st0) .outer{animation:fo 1.7s ease-in-out infinite}
+.flame:not(.st0) .core{animation:fc 1.15s ease-in-out infinite}
+.flame.st4 .outer{animation-duration:1.3s}
+.flame .fnum{position:absolute;left:0;right:0;top:44%;text-align:center;font:900 .95em/1.1 sans-serif;color:#fff;text-shadow:0 1px 0 rgba(120,30,0,.45);font-variant-numeric:tabular-nums}
+.flame .fnum[data-l="2"]{font-size:.78em;top:48%}.flame .fnum[data-l="3"]{font-size:.6em;top:52%}
+.flame.st4 .fnum{color:#1d4f8f;text-shadow:none}
+.flame .spk{position:absolute;width:.16em;height:.16em;border-radius:50%;background:#ffc94a;opacity:0;animation:fspark 1.8s ease-in infinite}
+.flame .s1{left:14%;top:34%}.flame .s2{left:80%;top:38%;animation-delay:.6s}.flame .s3{left:64%;top:16%;animation-delay:1.2s}
+.flame.up{animation:fup .5s cubic-bezier(.34,1.56,.64,1)}
+.flame.up .fnum,.flame.level .fnum{animation:ftxt .5s cubic-bezier(.34,1.56,.64,1)}
+.flame.level{animation:flevel .75s cubic-bezier(.34,1.4,.64,1)}
+.flame.lost{animation:fshake .5s}
+@keyframes fo{0%,100%{transform:scale(1,1) skewX(0)}25%{transform:scale(.97,1.06) skewX(-3deg)}50%{transform:scale(1.02,.97) skewX(2deg)}75%{transform:scale(.98,1.05) skewX(3deg)}}
+@keyframes fc{0%,100%{transform:scale(1,1) translateX(0)}30%{transform:scale(.94,1.1) translateX(2%)}60%{transform:scale(1.04,.94) translateX(-2%)}}
+@keyframes ftxt{0%{transform:scale(.4)}100%{transform:none}}
+@keyframes fspark{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+@keyframes fglow{0%,100%{opacity:.16}50%{opacity:.36}}
+@keyframes fup{0%{transform:none}35%{transform:translateY(-8px) scale(1.22)}100%{transform:none}}
+@keyframes flevel{0%{transform:scale(.8)}45%{transform:scale(1.4) rotate(-6deg)}75%{transform:scale(.95)}100%{transform:none}}
+@keyframes fshake{0%,100%{transform:none}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
+
+/* 答题卡 */
+#stage{min-height:420px}
+.card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow)}
+.tag{font-size:.74rem;letter-spacing:.12em;color:var(--muted);position:relative}
+header .bar{display:none}
+#daily{display:none!important}
+body:not([data-v="home"]) header{display:none}
+body[data-v="home"] .progress,body[data-v="home"] .meta{display:none}
+body[data-v="home"] .back{display:none}
+.lft{display:flex;align-items:flex-end;gap:10px;min-width:0}
+.back{padding:6px 10px;font-size:.85rem;color:var(--ink2);white-space:nowrap;margin-bottom:4px}
+#fb{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 8px 24px -10px rgba(40,30,10,.35);padding:14px 16px;display:flex;flex-direction:column;gap:12px;max-height:58vh}
+#fb[hidden]{display:none}
+#fb .fbin{overflow:auto;min-height:0}
+#fb.settle .av svg,#fb.settle .av .eye{animation:none!important}
+
+#fb .talk .av{width:72px;height:72px;margin-top:-4px}
+#fb .bubble{padding:8px 12px 10px}
+#fb>button{width:100%;padding:13px;font-size:1rem}
+#fb .note{margin:0}
+.home .hero{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.flame.big{font-size:32px;margin:0}
+.hinfo{flex:1;min-width:0}
+.hbig{font-family:var(--display);font-weight:900;font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.hinfo .db{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0}
+.hinfo .db b{display:block;height:100%;background:var(--gold);transition:width .6s cubic-bezier(.22,1,.36,1)}
+.home .talk .av{width:96px;height:96px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px;text-align:left}
+.tile.wide{grid-column:span 2}
+.tile b{font-size:1.05rem}
+.tile small{opacity:.7;font-size:.78rem}
+.tag.hasfav{padding-right:40px}
+.fav{position:absolute;right:-6px;top:-10px;border:none;background:none;padding:6px 10px;font-size:1.5rem;line-height:1;color:var(--muted);letter-spacing:0}
+.fav.on{color:var(--gold)}
+.item.hasfav{position:relative;padding-right:34px}
+.item.hasfav .fav{top:4px;right:-8px}
+.daily{display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--muted);margin-top:-8px;font-variant-numeric:tabular-nums}
+.daily .db{flex:none;width:90px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.daily .db b{display:block;height:100%;background:var(--gold);transition:width .6s cubic-bezier(.22,1,.36,1)}
+.daily.done .db b{background:var(--seal)}.daily.done{color:var(--seal)}
+#toast{position:fixed;left:50%;top:16px;z-index:45;transform:translate(-50%,-80px);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:12px;font-size:.9rem;opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .3s;max-width:calc(100vw - 32px);text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1}
+#modal{position:fixed;inset:0;z-index:40;background:rgba(30,24,16,.45);display:flex;align-items:center;justify-content:center;padding:24px}
+#modal[hidden]{display:none}
+.mbox{background:var(--paper);border-radius:16px;padding:20px;max-width:340px;width:100%;box-shadow:0 24px 60px -16px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:14px;animation:pop2 .3s cubic-bezier(.22,1,.36,1)}
+.mbox p{margin:0;line-height:1.7}
+@keyframes pop2{from{opacity:0;transform:scale(.92)}}
+.mrow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;padding:12px 14px}
+.mrow small{color:var(--muted);font-size:.78rem}
+.nav.split{justify-content:space-between;gap:8px}
+.opt.sel{border-color:var(--ink);background:var(--note);font-weight:600}
+.opt.sel b{border-color:var(--ink);color:var(--ink)}
+.opt.static{pointer-events:none}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+.sheet button{padding:8px 0;font-variant-numeric:tabular-nums}
+.sheet button.done{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sheet button.cur{box-shadow:0 0 0 2px var(--red)}
+#examClock.warn,.warn{color:var(--red);font-weight:700}
+#sq{width:100%;font:inherit;font-size:1rem;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--note);color:var(--ink)}
+#sq:focus{outline:none;border-color:var(--ink)}
+.q{font-family:var(--display);font-size:1.18rem;font-weight:700;line-height:1.75;margin:0;text-wrap:pretty}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{position:relative;overflow:visible;text-align:left;display:flex;gap:12px;align-items:center;padding:13px 16px;line-height:1.5;border-radius:12px;
+  transition:transform .15s cubic-bezier(.22,1,.36,1),background-color .3s,border-color .3s,opacity .3s}
+.opt b{font-family:var(--display);font-weight:900;width:26px;height:26px;flex:none;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:.85rem;color:var(--ink2)}
+.opt:disabled{cursor:default;color:var(--ink);opacity:1}
+.opt:not(:disabled):active{transform:scale(.98)}
+.opt.right{border-color:var(--green);background:var(--green-soft)}
+.opt.right b{border-color:var(--green);color:var(--green)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.opt.wrong b{border-color:var(--red);color:var(--red)}
+.opt.dim{opacity:.55}
+.opt .mk{margin-left:auto;font-size:.75rem;color:var(--green);letter-spacing:.1em;white-space:nowrap}
+.seal{position:absolute;right:14px;top:50%;width:46px;height:46px;margin-top:-23px;border:2.5px solid var(--seal);border-radius:8px;color:var(--seal);
+  font-family:var(--display);font-weight:900;font-size:1.5rem;display:grid;place-items:center;transform:rotate(-12deg);opacity:.88;pointer-events:none;
+  box-shadow:inset 0 0 0 2px transparent}
+.note{background:var(--note);border-left:3px solid var(--seal);border-radius:4px 10px 10px 4px;padding:12px 16px;font-size:.95rem;color:var(--ink2);overflow:hidden}
+.note strong{color:var(--seal);font-weight:700;margin-right:6px}
+.nav{display:flex;justify-content:flex-end}
+.talk{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.av{flex:none;width:58px;height:58px}
+.av svg{width:100%;height:100%;overflow:visible}
+.av .ln{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.av path.ln:not(.wht):not(.bun):not(.skin){fill:none}
+.av .thin{stroke-width:1.6}
+.av .ink{fill:var(--ink)} .av .wht{fill:#fffdf8} .av .skin{fill:#f6dcc3} .av .bun{fill:#fbf2e2} .av .sealc{fill:var(--seal)}
+.av .blush{fill:#e8846f;opacity:.5}
+.av .m1{display:none} .av.open .m0{display:none} .av.open .m1{display:inline}
+.talk .av svg{animation:breathe 3.8s ease-in-out infinite;transform-origin:50% 100%}
+.av .eye{transform-box:fill-box;transform-origin:50% 55%}
+.av.blink .eye{animation:blink .17s}
+@keyframes breathe{0%,100%{transform:none}50%{transform:translateY(-1.5px) scale(1.012)}}
+@keyframes blink{50%{transform:scaleY(.08)}}
+.av.talking svg{animation:bob .26s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-2px)}}
+.bubble{position:relative;flex:1;min-width:0;background:var(--note);border-radius:4px 14px 14px 14px;padding:10px 14px 12px}
+.bubble::before{content:"";position:absolute;left:-7px;top:12px;border:7px solid transparent;border-right-color:var(--note);border-left:0}
+.who{font-size:.75rem;font-weight:700;color:var(--seal);letter-spacing:.1em;margin-bottom:2px}
+.who span{font-weight:400;color:var(--muted);margin-left:6px;letter-spacing:.05em}
+.say{position:relative;white-space:pre-line;font-size:.95rem;color:var(--ink2)}
+.say .full{visibility:hidden}
+.say .typed{position:absolute;inset:0}
+.mini.av{width:24px;height:24px}
+.card>.talk.top{padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.talk.top .bubble{min-height:64px}
+.talk .av{width:84px;height:84px;margin-top:-8px}
+.mini.av svg{overflow:hidden}
+.skins button .mini{margin-right:2px}
+@media (prefers-reduced-motion:reduce){.av.talking svg,.talk .av svg,.av.blink .eye{animation:none}}
+.opt.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+
+/* 成绩 */
+.score{font-family:var(--display);font-weight:900;font-size:4rem;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
+.score small{font-size:1rem;color:var(--muted);font-weight:600}
+.bigseal{position:absolute;right:22px;top:20px;width:86px;height:86px;border:3px solid var(--seal);border-radius:12px;color:var(--seal);font-family:var(--display);
+  font-weight:900;font-size:2rem;letter-spacing:.05em;display:grid;place-items:center;transform:rotate(-10deg);opacity:.9;text-align:center;line-height:1.05}
+.bigseal.small{font-size:1.35rem}
+.list{display:flex;flex-direction:column;gap:12px}
+.item{border-top:1px dashed var(--line);padding-top:12px;font-size:.92rem}
+.item>div:first-child{font-family:var(--display);font-weight:700}
+.item .ans{color:var(--green);font-weight:700}
+.item .yours{color:var(--red);text-decoration:line-through;text-decoration-thickness:1px}
+.empty{color:var(--muted)}
+
+/* 统计 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat .v{font-family:var(--display);font-weight:900;font-size:1.6rem;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .k{font-size:.75rem;color:var(--muted);letter-spacing:.08em}
+.export{display:flex;flex-direction:column;gap:8px}
+.export textarea{width:100%;min-height:180px;font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--note);color:var(--ink)}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--red-soft);border-radius:10px;padding:10px 12px}
+.nojs{opacity:0;animation:showlate .3s 2.5s forwards}
+@keyframes showlate{to{opacity:1}}
+/* 进入动画：先在纸上盖印，再揭开试卷 */
+#splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  animation:spOut .45s .95s cubic-bezier(.55,0,1,.45) forwards;cursor:pointer}
+#splash .sp-seal{width:96px;height:96px;border:3px solid var(--seal);border-radius:12px;color:var(--seal);font-family:var(--display);font-weight:900;font-size:1.9rem;
+  line-height:1.05;letter-spacing:.05em;display:grid;place-items:center;text-align:center;transform:rotate(-6deg);
+  animation:spStamp .5s .05s cubic-bezier(.3,0,.2,1) backwards}
+#splash .sp-title{font-family:var(--display);font-weight:900;font-size:1.5rem;letter-spacing:.3em;margin-right:-.3em;color:var(--ink);animation:spRise .5s .38s cubic-bezier(.22,1,.36,1) backwards}
+#splash .sp-sub{font-size:.8rem;letter-spacing:.2em;color:var(--muted);animation:spRise .5s .5s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes spStamp{0%{opacity:0;transform:rotate(-24deg) scale(2.4)}70%{opacity:1;transform:rotate(-6deg) scale(.93)}100%{opacity:1;transform:rotate(-6deg) scale(1)}}
+@keyframes spRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes spOut{to{opacity:0;transform:scale(1.04);visibility:hidden}}
+#splash.skip{animation:spOut .25s cubic-bezier(.55,0,1,.45) forwards}
+.wrap>*{animation:wrapIn .6s cubic-bezier(.22,1,.36,1) backwards}
+.wrap>:nth-child(5){animation-delay:1.3s}.wrap>:nth-child(1){animation-delay:1.05s}.wrap>:nth-child(2){animation-delay:1.13s}.wrap>:nth-child(3){animation-delay:1.18s}.wrap>:nth-child(4){animation-delay:1.24s}
+@keyframes wrapIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.wrap.fast>*{animation-delay:0s!important;animation-duration:.4s}
+@media (prefers-reduced-motion:reduce){#splash{display:none}.wrap>*{animation:none}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+@media (prefers-reduced-motion:reduce){.progress i{transition:none}.opt.shake{animation:none}.flame,.flame *{animation:none!important}#toast,.mbox{transition:none;animation:none}}
+</style>
+<script>try{var _s=JSON.parse(localStorage.getItem("cookQuizV2")||"null");if(_s&&_s.set&&_s.set.skin&&_s.set.skin!=="paper")document.documentElement.dataset.skin=_s.set.skin;}catch(e){}</script>
+<div id="splash" aria-hidden="true"><div class="sp-seal">刷题<br>本</div><div class="sp-title">烹调师刷题本</div><div class="sp-sub">中式烹调师理论 · 宣纸朱印</div></div>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">刷题<br>本</div>
+        <div>
+          <h1>烹调师刷题本</h1>
+          <div class="sub" id="bankInfo"></div>
+        </div>
+      </div>
+      <div class="picker"><button id="cntBtn" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span id="cntLabel">设置</span></button><div class="drawer" id="drawer" hidden></div></div>
+    </div>
+    <div class="bar">
+      <button id="btnNew" type="button" class="primary">重新抽20题</button>
+      <button id="btnWrong" type="button">错题重刷</button>
+      <button id="btnStats" type="button">统计</button>
+      <button id="btnMore" type="button">更多</button>
+      <span class="hint" id="cntHint"></span>
+    </div>
+  </header>
+  <div class="progress"><i id="prog"></i></div>
+  <div class="daily" id="daily"></div>
+  <div class="meta"><span class="lft"><button id="btnBack" class="back" type="button">‹ 首页</button><span id="pos"></span></span><span class="right-meta"><span class="flame st0" id="combo"></span><span id="tally"></span></span></div>
+  <div id="toast" role="status"></div>
+  <div id="modal" hidden><div class="mbox"><p id="mmsg"></p><div class="bar"><button id="mok" class="primary" type="button">确定</button><button id="mno" type="button">取消</button></div></div></div>
+  <main id="stage"><div class="card nojs" id="nojs"><strong style="color:var(--red)">题目没有加载出来</strong><div>当前的打开方式不能运行网页里的程序（微信、QQ、文件管理器的预览常有这个问题）。请点右上角「用浏览器打开」，或用手机自带浏览器、Chrome、夸克打开这个文件。</div></div></main>
+  <div id="fb" hidden></div>
+</div>
+
+<script>
+window.onerror=function(m){var e=document.getElementById("nojs");if(e)e.innerHTML="<strong>出错了：</strong>"+m+"<div>请换手机自带浏览器或 Chrome 打开。</div>";};
+(function(){ try{ const dark=getComputedStyle(document.documentElement).colorScheme.includes("dark"); const c=document.createElement("canvas"); c.width=c.height=96; const g=c.getContext("2d"), im=g.createImageData(96,96);
+  for(let i=0;i<im.data.length;i+=4){ const v=110+Math.random()*60|0; im.data[i]=v; im.data[i+1]=v-8; im.data[i+2]=v-25; im.data[i+3]=Math.random()*(dark?14:30)|0; }
+  g.putImageData(im,0,0); document.documentElement.style.setProperty("--noise",`url(${c.toDataURL()})`); }catch(e){} })();
+(function(){ const sp=document.getElementById("splash"); if(!sp) return;
+  const done=()=>sp.remove();
+  sp.addEventListener("click",()=>{ sp.classList.add("skip"); document.querySelector(".wrap").classList.add("fast"); setTimeout(done,260); });
+  setTimeout(done,1500); })();
+const BANK = [{"t":"mc","n":32,"s":"南豆腐的含水量一般在(  )之间。","o":["80%~85%","85%~90%","90%~92%","92%~96%"],"a":"C","m":"南豆腐（嫩豆腐）水多，约90%~92%；北豆腐（老豆腐）水少。"},{"t":"mc","n":33,"s":"油炸豆泡要色泽金黄，呈方圆形，柔软而有弹性，气味清香，不裂口，(  )。","o":["实心，不含油","空心，含油","含油，心实","不含油，无死心"],"a":"D","m":"好豆泡：不吸油、里面没有硬疙瘩（无死心）。"},{"t":"mc","n":34,"s":"“欧士坦牛”原产于(  )，是奶牛中的最佳品种。","o":["意大利","比利时","挪威","荷兰"],"a":"D","m":"欧士坦牛就是黑白花的“荷斯坦”奶牛，又叫荷兰牛。"},{"t":"mc","n":35,"s":"清远三黄鸡为典型的肉用鸡种，因羽毛、喙、脚趾外皮均为淡黄色而得名，(  )。","o":["体型庞大","体型矮小","体型较大","体型中等"],"a":"D","m":"三黄鸡不大不小，“中等”。"},{"t":"mc","n":36,"s":"嘉积鸭，是我国良种肉用型鸭子，其头部两侧长有红色肉瘤，肉质厚实，(  )。","o":["皮薄、肉嫩、脂香","皮厚、肉紧、脂肥","皮薄、肉嫩、脂腻","皮薄、肉嫩、脂香"],"a":"D","m":"卷面A、D印得一样，按红勾选D。记“皮薄肉嫩脂香”，“脂腻”“皮厚”都是贬义。"},{"t":"mc","n":37,"s":"狮头鹅为大型(  )鹅品种，羽毛为乌棕色，皮下脂肪发达，肉质较为细嫩。","o":["脂用型","肉用型","肝用型","蛋用型"],"a":"B","m":"狮头鹅是潮汕卤鹅的原料——吃肉的，肉用型。"},{"t":"mc","n":38,"s":"正常黄油的乳脂含量应为(  )。","o":["90%","85%","80%","75%"],"a":"B","m":"按卷面答案：85%。"},{"t":"mc","n":39,"s":"鳜鱼肉质弹性较强，色泽洁白，(  )，鱼刺较少，出肉率高。","o":["软嫩鲜美","脆嫩鲜美","细嫩鲜美","滑嫩鲜美"],"a":"C","m":"鳜鱼（桂鱼）肉“细嫩”，做松鼠鳜鱼。"},{"t":"mc","n":40,"s":"银鱼体呈圆筒状，长20厘米，头部尖小，鱼体银灰透明，(  )。","o":["尾鳍呈截形","尾鳍呈圆形","尾鳍呈椎形","尾鳍呈叉形"],"a":"D","m":"大多数鱼尾巴是分叉的——叉形。"},{"t":"mc","n":41,"s":"对虾的生命周期为一年，生长约150天为极品对虾，体长18~23厘米，(  )只为500克。","o":["10~12只","8~10只","6~8只","4~6只"],"a":"D","m":"18~23厘米的大虾，一斤只有4~6只。"},{"t":"mc","n":42,"s":"双孢蘑菇子实体通体为白色，菌盖呈圆滑光洁的半球形，菌盖边缘内卷，(  )。","o":["菌柄短，基部膨大","菌柄长，基部不明显","菌柄粗壮，基部不明显","菌柄粗壮，基部膨大"],"a":"D","m":"超市白蘑菇：柄又粗又壮，根部鼓起来。"},{"t":"mc","n":43,"s":"干果的含水量一般为(  )左右。","o":["40%","30%","20%","10%"],"a":"C","m":"按卷面答案：约20%。"},{"t":"mc","n":44,"s":"葵花籽以粒大、仁满、(  )、味香者品质为佳。","o":["色香","色白","色清","色黄"],"a":"C","m":"颜色清亮不发暗＝“色清”。"},{"t":"mc","n":45,"s":"柱侯酱是用黄豆、面粉、(  )、八角、植物油和猪油等原料熬制而成的。","o":["糖精","蜂蜜","食糖","饴糖"],"a":"C","m":"最普通的“食糖”。"},{"t":"mc","n":46,"s":"桂皮在我国以广东、(  )、湖北、安徽为主要产地。","o":["云南","广西","四川","贵州"],"a":"B","m":"“桂”就是广西的简称，桂皮→广西。"},{"t":"mc","n":47,"s":"花椒的品质以颗粒完整，(  )，香麻味浓，籽少无异味者为佳。","o":["粒小色红","粒大色正","粒大色褐","粒均色红"],"a":"B","m":"好花椒“粒大色正”。"},{"t":"mc","n":48,"s":"将清除油污及黑膜的牛肚，最后要用(  )漂洗干净。","o":["盐水","热水","冷水","清水"],"a":"D","m":"最后一步都用“清水”漂洗。（卷上C被划掉，答案D）"},{"t":"mc","n":49,"s":"将摘掉筋膜的小牛胸腺(  )，冷却后浸泡在冷水中保存。","o":["汆制成熟","焯制成熟","煮制成熟","蒸制成熟"],"a":"C","m":"焯、汆只是烫一下不熟透，要熟透就“煮”。"},{"t":"mc","n":50,"s":"从虾枪的(  )用尖刀剖开，挑出头部的沙包。","o":["左侧","右侧","下部","上部"],"a":"D","m":"虾头上面那根尖刺叫虾枪，从上部剖开挑沙包。"},{"t":"mc","n":51,"s":"将清洗干净的牡蛎放在比例为1000∶25的淡盐水中静置，使其(  )泥沙脏物。","o":["吞吐","排除","吐尽","分泌"],"a":"B","m":"泡盐水让它自己把泥沙“排除”出去。"},{"t":"mc","n":52,"s":"对肉类进行分割加工时，要熟悉（分割）器具的(  )。","o":["品种产地","名称型号","使用程序","使用方法"],"a":"D","m":"会用工具才能分割，熟悉“使用方法”。（题干部分字迹被挡住）"},{"t":"mc","n":53,"s":"胴体猪肉出口品种将是(  )标为4号肉。","o":["弹子肉","臀肉","腹肉","后腿肌肉"],"a":"D","m":"出口分级：4号肉就是后腿肌肉。记“4条腿→4号肉”。"},{"t":"mc","n":54,"s":"猪肉组织主要是根据肌肉的分部位置和(  )来划分的。","o":["色彩特征","质地特征","脂肪特征","形态特征"],"a":"D","m":"分部位看两样：在哪儿（位置）、长啥样（形态）。"},{"t":"mc","n":55,"s":"在下列胴体猪肉中，(  )几乎全是肥瘦肉，层次分明，肉质较嫩，红白相间。","o":["上脑","胸肉","夹心肉","肋肉"],"a":"D","m":"肋肉就是五花肉，“红白相间、层次分明”一看就是五花。"},{"t":"mc","n":56,"s":"下列胴体牛肉中，(  )筋膜韧带多，肉质较老。","o":["肋肉","腹肉","前腱子","黄瓜肉"],"a":"C","m":"腱子肉在腿上天天运动，筋多肉老，适合卤牛腱。"},{"t":"mc","n":57,"s":"在下列胴体羊肉中，(  )几乎全是瘦肉，肉质细嫩，色泽红润。","o":["胸口肉","肋脊肉","腰脊肉","腿肉"],"a":"C","m":"腰脊肉＝里脊一带，最嫩最瘦。"},{"t":"mc","n":58,"s":"鸡腿分割方法的第二步，将股骨头露出，用尖刀将连接处的(  )割断。","o":["血管","淋巴","韧带","结缔组织"],"a":"D","m":"关节连接处靠结缔组织连着，割断它腿才分得开。"},{"t":"mc","n":59,"s":"猪颈肉，肥肉多、(  )、筋膜较多、肉色红。","o":["肉质韧","肉质老","肉质柔韧","肉质硬实"],"a":"B","m":"脖子天天转动，肉“老”。"},{"t":"mc","n":60,"s":"猪夹心肉，(  )、肉质较老、肉色较红。","o":["肌间脂肪少","肥瘦相间","肌间脂肪多","皮脂肪多"],"a":"B","m":"夹心肉（前腿肉）肥瘦夹在一起＝肥瘦相间，适合做肉馅。"},{"t":"mc","n":61,"s":"猪上脑肉的特点是：(  )、肉质较嫩、肉色较红。","o":["无肌间脂肪","肌间脂肪多","瘦肉较多","肥肉较多"],"a":"C","m":"上脑在背脊前端，瘦肉多又嫩。"},{"t":"mc","n":62,"s":"牛和尚头，瘦肉多、肉质细嫩、肉色红润、肌肉块(  )。","o":["粗状","呈长条状","圆且小","圆而大"],"a":"D","m":"“和尚头”像光头——又圆又大。"},{"t":"mc","n":63,"s":"草鱼开片出肉加工时，将鱼身的(  )，从脊背下刀。","o":["后部","中部","前部","头部"],"a":"C","m":"按卷面答案：从鱼身前部、脊背处下刀。"},{"t":"mc","n":64,"s":"碱发主要利用碱的电离作用，通过提高原料的亲水能力，(  )原料吸水膨胀。","o":["提高","调动","加速","改善"],"a":"C","m":"碱的作用是让吸水“加速”，记“碱→加速”。"},{"t":"mc","n":65,"s":"碱发要求(  )用清水清除多余的碱份，并注意存放环境。","o":["择时","尽量","快速","及时"],"a":"D","m":"碱留久了原料会腐烂，所以要“及时”漂洗。"},{"t":"mc","n":66,"s":"食碱碱发的溶液浓度应为(  )。","o":["5%","10%","15%","20%"],"a":"B","m":"按卷面答案：食碱溶液10%，记个整数“十”。"},{"t":"mc","n":67,"s":"油发是利用(  )做加热媒介，将适合油发的原料，在油中加热，使胶原蛋白变性膨胀的方法。","o":["食用油","动物油","植物油","特制调和油"],"a":"A","m":"最笼统的选项最稳：“食用油”都能用。"},{"t":"mc","n":68,"s":"油发的原料在使用前需要用食用碱清除油污，还要(  )用清水清除多余的碱分。","o":["隔时","界时","及时","准时"],"a":"C","m":"和65题一样：碱分要“及时”洗掉。"},{"t":"mc","n":69,"s":"将蒸制发透的白果取出冷却，在(  )存放。","o":["真空低温","真空常温","常温放置","冷水中浸泡"],"a":"D","m":"发好的干货大多泡冷水里保存，防止变干变硬。"},{"t":"mc","n":70,"s":"蒸发至透的猴头蘑，放入(  )保存。","o":["清水","冷水","料物","澄清后的原汤中"],"a":"D","m":"猴头蘑泡回原汤里，味道不流失。"},{"t":"mc","n":71,"s":"将初步回软的乌鱼蛋，放入足量的清水，(  )1小时至发透为止。","o":["大火滚煮","中火烧煮","小火焖煮","微火烧焖"],"a":"C","m":"乌鱼蛋娇嫩，大火易烂，用“小火焖煮”。"},{"t":"mc","n":72,"s":"刀工美化是使用不同的刀法，作用于同一原料，在原料表面剞上(  )的刀纹，使原料直接或加热后呈现出美丽的形体。","o":["有深度","有色彩","一定深度","一定色彩"],"a":"C","m":"刀纹讲的是深浅，不是颜色；考试爱用“一定”。"},{"t":"mc","n":73,"s":"刀工美化的作用之一是便于(  )烹饪原料固有的品质。","o":["改变","丰富","调整","保持"],"a":"D","m":"“固有品质”要“保持”，固有↔保持。"},{"t":"mc","n":74,"s":"麦穗刀法造型主要适用于形体较大、(  )、组织紧密的动物性原料。","o":["肉质厚实","肉质较薄","肉质较厚","厚薄均可"],"a":"B","m":"麦穗花刀常用于腰子、鱿鱼，肉质较薄。"},{"t":"mc","n":75,"s":"先用一字刀纹在原料上剞成间隔为1cm的刀纹，再成交叉形式剞上同样的刀纹，此方法是(  )。","o":["荔枝花刀","核桃花刀","兰花花刀","十字花刀"],"a":"D","m":"一字＋交叉的一字＝“十”字。"},{"t":"mc","n":76,"s":"料花同时具有(  )、平衡膳食、丰富营养的作用。","o":["质地搭配","色彩搭配","荤素搭配","物料搭配"],"a":"C","m":"“平衡膳食”就是荤素搭配。"},{"t":"mc","n":77,"s":"料花的使用以(  )的为宜。","o":["隔日加工","当日加工","形态优美","植物性原料"],"a":"B","m":"料花能吃，讲新鲜，当日加工。"},{"t":"mc","n":78,"s":"点缀花的类别划分可以按点缀花雕刻造型(  )划分。","o":["手段","形式","方法","类别"],"a":"D","m":"题干问“类别划分”，答案就是“类别”。"},{"t":"mc","n":79,"s":"点缀花的作用之一是可以弥补装饰造型的(  )。","o":["混乱","不足","不美","形象"],"a":"B","m":"“弥补”后面接“不足”，固定搭配。"},{"t":"mc","n":80,"s":"加工点缀花一般以色彩鲜艳、具有(  )的原料为宜。","o":["装饰性","拼摆性","雕刻性","可塑性"],"a":"D","m":"要能雕出各种形状＝可塑性。"},{"t":"mc","n":81,"s":"局部点缀摆放是将点缀花摆放餐盘边上(  )部位的方法。","o":["集中","指定","固定","适当"],"a":"D","m":"局部点缀灵活摆，放在“适当”位置。"},{"t":"mc","n":82,"s":"半围点缀摆放法是在餐盘的一边将点缀花拼制摆放成(  )的方法。","o":["扇形","花边状","近圆状","半圆状"],"a":"D","m":"“半围”＝半圆。"},{"t":"mc","n":83,"s":"单对称点缀摆放法是在餐盘的两边同样摆上大小一致、(  )、形态对称的点缀花的方法。","o":["色彩鲜艳","同是暖色","色调一致","色彩相同"],"a":"D","m":"对称要两边一模一样：大小一致、色彩相同。"},{"t":"mc","n":84,"s":"麦穗花刀操作的第二步：是将剞好刀的原料，转换角度，用(  )剞上相同深度的刀纹。","o":["拉刀法","片刀法","斜刀法","直刀法"],"a":"D","m":"麦穗：第一步斜刀，第二步直刀。（卷上圈了A，A是错的）"},{"t":"mc","n":85,"s":"菊花花刀的形成应用(  )与先期的刀纹成交叉状，将薄片刀成丝、条状。","o":["平刀法","片刀法","斜刀法","直刀法"],"a":"D","m":"菊花花刀两次都是直刀剞，交叉成丝。"},{"t":"mc","n":86,"s":"荔枝花刀的操作：首先应使用(  )在原料的一侧，剞成平行而较密的刀纹。","o":["平刀刀法","直刀刀法","斜刀刀法","滚刀刀法"],"a":"B","m":"荔枝花刀＝直刀交叉剞。剞刀纹基本都是直刀，平刀是片薄片用的。"},{"t":"mc","n":87,"s":"核桃花刀成型刀纹成(  )条纹。","o":["密而长","密而短","短而细","短而粗"],"a":"D","m":"核桃纹路短短粗粗。"},{"t":"mc","n":88,"s":"牡丹花刀的刀纹距离以(  )cm为宜。","o":["1.5","2","2.5","3"],"a":"C","m":"牡丹花瓣大，刀距2.5cm；记“牡丹二点五”。"},{"t":"mc","n":89,"s":"料花的加工方法，可采用压法、(  )、剔法、削法、切法等方法加工。","o":["磨法","戳法","扣法","卷法"],"a":"B","m":"压、戳、剔、削、切——都是刀或模具“直接动手”。"},{"t":"mc","n":90,"s":"料花加工是将原料加工成剖面为(  )的坯料，而后剖成不同图案的平面形料花。","o":["指定图案","小型图案","不同图案","花草图案"],"a":"C","m":"前后呼应：剖面“不同图案”→切出“不同图案”。"},{"t":"mc","n":91,"s":"插花法是将原料(  )，卷制或叠制后，用牙签插成不同形态的造型点缀花。","o":["切成薄片","切成簇丝","切成条形","切成窄片"],"a":"A","m":"能卷能叠的只有薄片。"},{"t":"mc","n":92,"s":"局部点缀，可弥补菜品因本身造型导致的(  )状况。","o":["不完整","不整齐","不协调","不对称"],"a":"C","m":"点缀的目的就是让整盘“协调”。"},{"t":"mc","n":93,"s":"半围点缀花的摆放要求是：要掌握好盛装菜品与点缀花分量(  )的搭配。","o":["品种","类型","式样","色彩、形态"],"a":"D","m":"点缀看两样：颜色和形状。"},{"t":"mc","n":94,"s":"单一主料的配菜，要将(  )与菜品灵活地组合在一起，丰富菜品。","o":["着色料","基础味料","拌鲜料","调味料"],"a":"D","m":"只有一种主料，靠调味料变出花样。"},{"t":"mc","n":95,"s":"在有主辅料的情况下，配菜要分清主次，(  )不能喧宾夺主。","o":["一般","绝对","人多","通常"],"a":"B","m":"语气最强的“绝对”——主次不能乱。"},{"t":"mc","n":96,"s":"混合式的配菜，原料之间的重量比例要(  )。","o":["保持一致","完全一致","绝对一致","基本一致"],"a":"D","m":"混合式（如炒三丁）各料差不多就行，“基本一致”。"},{"t":"mc","n":97,"s":"包裹法是选用韧性较强、适宜加热的原料作为外皮，将主料包裹成(  )的造型方法。","o":["自然形状","象形形状","美丽形状","一定形态"],"a":"D","m":"造型题爱选“一定”：一定形态、一定深度。"},{"t":"mc","n":98,"s":"卷制法是将加工成片状的原料，直接卷成圆筒状或(  )其他原料呈圆筒状，再经固定形态的方法。","o":["嵌制","填补","包卷","滚入"],"a":"C","m":"卷制法：自己卷，或“包卷”别的料。"},{"t":"mc","n":99,"s":"捆扎法是将加工成条状的原材料，用有韧性的原料经过(  )地捆扎处理固定形态的方法。","o":["整体","部分","一束束","一根根"],"a":"C","m":"条状料成把捆——“一束束”。"},{"t":"mc","n":100,"s":"扣制法是将加工成形的原料在一个容器内按照(  )的成形要求均匀、整齐地排列定型，然后反扣在另一容器中的加工方法。","o":["规定","一定","限定","制定"],"a":"B","m":"又是“一定”。如扣肉。"},{"t":"mc","n":101,"s":"配菜，通过变换手法和巧妙的配合，形成众多的(  )。","o":["炒菜品种","菜肴色型","菜肴色彩","花色品种"],"a":"D","m":"“众多”＋“花色品种”＝花样多。"},{"t":"mc","n":102,"s":"在配菜阶段要使菜品中的营养物质得到充分(  )。","o":["展现","混合","定性定量","搭配"],"a":"C","m":"配菜决定放什么、放多少＝定性定量。"},{"t":"mc","n":103,"s":"通过原料之间的颜色搭配，可使其(  )相互协调，并产生和谐的关系。","o":["改变色","烹调色","固有色","调料色"],"a":"C","m":"配菜时还没烹调，靠的是原料本身的“固有色”。"},{"t":"mc","n":104,"s":"通过对原料的切配成形，可使菜品中的原料形态得到确定，使原料的大小、形状、比例达到(  )。","o":["富于变化","推陈出新","各具特色","协调一致"],"a":"D","m":"大小、形状、比例要“协调一致”。"},{"t":"mc","n":105,"s":"配菜过程中，要根据原料的具体品种、菜肴成品的基本特征，(  )与其形态、大小、色彩相适宜的盛装器皿。","o":["规定","规范","选择","决定"],"a":"C","m":"挑盘子＝“选择”器皿。"},{"t":"mc","n":106,"s":"配菜可使不同原料之间的规格档次协调一致，并(  )菜品的规格标准。","o":["肯定","商定","确定","制定"],"a":"C","m":"配好了，规格就“确定”了。"},{"t":"mc","n":107,"s":"配菜首先要有(  )的概念。","o":["数量标准","品种属性","品种个数","原料品种"],"a":"A","m":"配菜第一步先定量：数量标准。"},{"t":"mc","n":108,"s":"菜肴造型就是将加工整理的原料，通过合理的成型和加工手法，(  )完整统一、和谐美丽的形态。","o":["排围成","拼摆出","塑造出","叠摆出"],"a":"C","m":"“造型”的“造”＝“塑造”。"},{"t":"mc","n":109,"s":"排列法就是将加工成型的原料，按照一定的成型要求，(  )排列定型的加工方法。","o":["对称均衡地","调和对比地","均匀整齐地","多样统一地"],"a":"C","m":"“排列”就要“均匀整齐”。"},{"t":"mc","n":110,"s":"填瓤法是将一种加工成型的原料，填放在另一种原料的(  )。","o":["夹层处","夹缝处","中心处","空隙当中"],"a":"D","m":"“填”就是往“空隙”里塞，如酿青椒。"},{"t":"mc","n":111,"s":"茸塑法也可以使用模具，利用加热制熟，(  )定型的加工方法。","o":["加工","固定","凝固","冷凝"],"a":"D","m":"加热制熟后放凉——“冷凝”定型。"},{"t":"mc","n":112,"s":"烹饪工艺中的热源主要包括固体燃料、液体燃料、气体燃料、(  )等。","o":["微波","电锅","远红外","电能"],"a":"D","m":"燃料之外另一大类能源＝电能。"},{"t":"mc","n":113,"s":"燃烧是物质起剧烈变化的一种化学反应的(  )。","o":["途径","流程","现象","过程"],"a":"D","m":"燃烧是一个化学反应“过程”。"},{"t":"mc","n":114,"s":"传导传热和对流传热(  )进行的方式，在物理学上叫做对流换热。","o":["阶段","交叉","同时","互换"],"a":"C","m":"两种传热“同时”进行＝对流换热。"},{"t":"mc","n":115,"s":"衡量餐馆、饭店烹饪水平的标准之一是(  )。","o":["极品原料","极品设备","基础汤制作水平","经营菜系"],"a":"C","m":"老话：“唱戏的腔，厨师的汤”。"},{"t":"mc","n":116,"s":"烹调基础汤就是在(  )过程中，作为基础调味原料使用的汤汁。","o":["加工原料","烹制菜品","熬制汤汁","菜品成熟"],"a":"B","m":"基础汤是做菜（烹制菜品）时加的。"},{"t":"mc","n":117,"s":"对滋味较差的烹饪原料，基础汤具有(  )的作用。","o":["清除异味","和解腥味","改变本味","增加鲜美滋味"],"a":"D","m":"原料没味儿→用汤给它“加鲜”，如鱼翅、海参。"},{"t":"mc","n":118,"s":"植物性原料基础汤为(  )。","o":["白菜汤和萝卜汤","黄豆芽汤和菠菜汤","豆腐皮汤和冬瓜汤","海带汤和蘑菇汤"],"a":"D","m":"素高汤代表：海带、蘑菇（鲜味足）。"},{"t":"mc","n":119,"s":"熬制普通清汤，煮至汤汁澄清，汤味鲜醇，(  )即可使用。","o":["捞出汤料","离火静置","稍许沉淀","过滤汤汁"],"a":"D","m":"清汤最后一步“过滤”，去渣才清。"},{"t":"mc","n":120,"s":"煮汤中不宜加入(  )原料，否则影响汤质。","o":["含盐","含碘","含铁","含钙"],"a":"A","m":"熬汤早放盐，蛋白质凝固、鲜味出不来。"},{"t":"mc","n":121,"s":"用于菜品调味，并可直接食用或烹调过程中加入的、以调味料为主兑制的液体调味料统称为(  )。","o":["浆","黄","糊","汁"],"a":"D","m":"液体调味料＝味汁、“汁”。"},{"t":"mc","n":122,"s":"施芡是指在(  )过程中，在烹饪原料即将或已经成熟时，放入芡汁，以增加汤汁的黏稠度，提高汤汁对原料附着力的操作技法。","o":["烹调","烹饪","加热","调味"],"a":"A","m":"勾芡属于“烹调”环节。"},{"t":"mc","n":123,"s":"本色芡汁即是指(  )。","o":["单一肉色","单一菜色","单一果色","无色"],"a":"D","m":"本色＝不加有色调料＝“无色”（白汁）。"},{"t":"mc","n":124,"s":"拌芡法多用于形体码放整齐的(  )类菜品。","o":["烧、扒","烧、烩","扒、煎","蒸、扣"],"a":"A","m":"码放整齐→扒菜，搭配烧菜。记“烧扒”。"},{"t":"mc","n":125,"s":"面粉炒至金黄色后，边炒边加入适量的鸡汤或开水，呈(  )即可使用。","o":["米汤状","稀稠状","水样状","稠浓状"],"a":"D","m":"炒面粉加汤做成稠糊（类似油面酱）＝稠浓状。"},{"t":"mc","n":126,"s":"调味的三要素指调味料品、(  )、调味的味型。","o":["调味过程","调味方法与方式","调味种类","调味类型"],"a":"B","m":"三要素：用什么（料品）、怎么调（方法）、调成啥味（味型）。"},{"t":"mc","n":127,"s":"烹调过程中，利用食盐的渗透能力，对原料进行(  )、防腐处理。","o":["加工","码味","调味","脱水"],"a":"B","m":"盐渗进去＝“码味”（腌入底味）。"},{"t":"mc","n":128,"s":"白糖以色白发亮、质微干味甜、晶粒均匀、不潮、(  )、无异味者为佳品。","o":["略粘手，不结块","粘手，结块","略粘手，稍结块","不粘手，不结块"],"a":"D","m":"好糖“两不”：不粘手、不结块。"},{"t":"mc","n":129,"s":"保管温度(  )，植物性调味料的组织结构易被破坏，引起水分流失。","o":["偏高","过高","过低","偏低"],"a":"C","m":"温度过低会冻坏（如葱姜冻了会出水）。"},{"t":"mc","n":130,"s":"了解食者的(  )，是复合味汁兑制的又一要求。","o":["兴趣爱好","身份地位","口味特点","个性差异"],"a":"C","m":"兑味汁当然看客人的“口味”。"},{"t":"mc","n":131,"s":"对企业厨房来说，标准化复合味汁的兑制，可以(  )，降低成本。","o":["加快菜肴烹制速度","减轻劳动强度","加大管理力度","减员节资"],"a":"A","m":"提前兑好汁，出菜更快。"},{"t":"mc","n":132,"s":"复合味汁的兑制要考虑(  )，合理兑制调料。","o":["民族因素","季节因素","环境因素","品种因素"],"a":"B","m":"春酸、夏苦、秋辣、冬咸——口味随季节变。"},{"t":"mc","n":133,"s":"冷盘色彩的搭配，不仅要有助于表现形态，同时还应(  )。","o":["展示菜肴的品质","能展示口味的特点","展示主题内容","显示主导地位"],"a":"C","m":"色彩要为“主题”服务，如寿宴、婚宴。"},{"t":"mc","n":134,"s":"装盘器皿在形状上应与菜肴的形状(  )，以求协调。","o":["相适应","相同","相对应","成比例"],"a":"A","m":"“协调”＝“相适应”，不必完全相同。"},{"t":"mc","n":135,"s":"垫底是根据装盘的特定要求，将一些形态(  )的边角料，堆在盘底，作为盖面的基础，此工序即为垫底。","o":["过碎","不太整齐","奇形","过小"],"a":"B","m":"边角料“不太整齐”，放下面垫底，好看的盖面上。"},{"t":"mc","n":136,"s":"排，是将切好的原料，平排或(  )成行置于盘中的一种拼盘手法。","o":["围排","堆排","叠排","贴排"],"a":"C","m":"排法两种：平排、叠排。"},{"t":"mc","n":137,"s":"叠大多使用无骨韧性、(  )的原料居多。","o":["软","绵","嫩","脆"],"a":"D","m":"能一片片叠起来的要有点脆硬，太软会塌。"},{"t":"mc","n":138,"s":"贴是花色冷盘最基本、最常用的技法，需要有较高的刀工和雕刻(  )，才可完成造型。","o":["水平","艺术内涵","艺术涵养","艺术修养"],"a":"D","m":"人的本事叫“艺术修养”。"},{"t":"mc","n":139,"s":"冷盘类型可以按(  )划分。","o":["原料组成数目","原料的组成味型","原料品种","原料的自然属性"],"a":"A","m":"单拼、双拼、三拼……按原料“数目”分。"},{"t":"mc","n":140,"s":"花色冷盘最突出的特点是(  )，常用于标准宴会。","o":["用料多样","主题鲜明","做工细腻","造型简练"],"a":"B","m":"花色冷盘都有主题，如“松鹤延年”。"},{"t":"mc","n":141,"s":"卧式花色冷盘，在画面上追求完整，且(  )。","o":["形似","神似","形态传神","形态逼真"],"a":"D","m":"卧式像平面画，要“逼真”。"},{"t":"mc","n":142,"s":"花色冷盘根据(  )构思，确定立意和选定题材。","o":["宾客的不同特点","宴会的费用标准","筵席的内容","筵席的人数、规模"],"a":"C","m":"什么宴（婚宴、寿宴）定什么题材＝看筵席内容。"},{"t":"mc","n":143,"s":"具体拼摆，就要根据形象的要求，一般是按照(  )的顺序进行制作。","o":["低-高，后-前，主-副","低-高，前-后，主-副","高-低，后-前，主-副","高-低，前-后，主-副"],"a":"A","m":"像盖房子：从低到高、从后往前，先主体后副体。"},{"t":"mc","n":144,"s":"烹调狭义上是指制作(  )的技术，广义上包括菜品、面点、小吃的制作技术。","o":["菜品","菜肴","菜点","炒菜"],"a":"A","m":"按卷面答案：狭义＝菜品。"},{"t":"mc","n":145,"s":"对烹饪原料进行筛选、刀工处理、(  )、调味与烹制及装盘工艺称热菜工艺。","o":["配色","配形","配味","配制"],"a":"D","m":"刀工之后是“配制”（配菜），色、形、味都包括在内。"},{"t":"mc","n":146,"s":"清炒方法操作时，不能用(  )调味品，以获得淡雅之特点。","o":["浓重","有色","酱油","胡椒"],"a":"B","m":"“清”＝不上色，有色调料都不用。"},{"t":"mc","n":147,"s":"滑炒的原料需要上浆着衣处理，尔后是(  )再炒制。","o":["先焯水","先滑油","先走红","先炸油"],"a":"B","m":"“滑炒”——先“滑油”。"},{"t":"mc","n":148,"s":"抓炒菜，其芡型为(  )，味型是小糖味型。","o":["软流芡，芡量大","软流芡，芡量小","硬芡，芡量小","硬芡，芡量大"],"a":"B","m":"按卷面答案：软流芡、芡量小。"},{"t":"mc","n":149,"s":"旺火速成是(  )的关键。","o":["水爆","汤爆","酱爆","油爆"],"a":"C","m":"按卷面答案：酱爆——酱易糊，必须旺火快炒。"},{"t":"mc","n":150,"s":"水爆菜肴不得使用(  )。","o":["隔日原料","贮藏原料","冷冻原料","化冻原料"],"a":"C","m":"水爆讲究鲜脆，冷冻料口感差。"},{"t":"mc","n":151,"s":"清炸的主料炸之前需要腌制定味，底味为(  )为宜。","o":["2~3成","3~4成","4~5成","6~7成"],"a":"D","m":"清炸不挂糊不蘸汁，底味要给足，六七成。"},{"t":"mc","n":152,"s":"软炸菜，挂糊后一般先用(  )，让其初步定型。","o":["热油炸制","高热油炸制","温油浸炸","低温油浸炸"],"a":"C","m":"先温油定型，再热油复炸。"},{"t":"mc","n":153,"s":"传统方法的锅塌多以(  )为主，现已派生为多种味型。","o":["甜咸味型","鲜咸味型","辣咸味型","香咸味型"],"a":"B","m":"锅塌豆腐是鲁菜，咸鲜口。"},{"t":"mc","n":154,"s":"烧制菜肴的汤汁一般为原料的(  )。","o":["一倍","二分之一","三分之一","四分之一"],"a":"D","m":"烧菜汁少，收汁后约原料的1/4。"},{"t":"mc","n":155,"s":"“干烧”是按(  )不同进行划分的。","o":["第一道工序","调味品","加热方式","颜色"],"a":"C","m":"按卷面答案：干烧是按加热（收汁）方式区分的。"},{"t":"mc","n":156,"s":"都制法的前期应保持汤面(  )。","o":["大开","不沸不腾","沸而不腾","沸腾"],"a":"C","m":"小火慢做：汤要开但不翻滚＝沸而不腾。"},{"t":"mc","n":157,"s":"煨制菜肴多以(  )的动物性原料为主料。","o":["质地疏松","质地较老","质地较嫩","质地较软"],"a":"B","m":"煨要长时间，所以用老韧的料。"},{"t":"mc","n":158,"s":"烩菜的汤芡十分讲究，芡汁的浓淡适宜，以(  )的效果最佳。","o":["抱芡汁","少汁软流芡","宽汁软流芡","米汤芡"],"a":"C","m":"烩菜汤汁多＝“宽汁”。"},{"t":"mc","n":159,"s":"绝大部分原料在炖之前需要经过(  )的热处理。","o":["焯水","煮制","烹制","炸制"],"a":"A","m":"炖前先焯水，去血沫腥味。"},{"t":"mc","n":160,"s":"煮制法加工的原料多为整料，亦可是(  )刀口状态的原料。","o":["大型","中型","小型","微型"],"a":"C","m":"不是整料，就是切小的料。"},{"t":"tf","n":161,"s":"“酸雨”的形成与工业“三废”污染无关。","a":"×","m":"酸雨主要就是废气（二氧化硫等）造成的，“无关”错。"},{"t":"tf","n":162,"s":"不适宜营养强化的食品种类有：谷类食品、日常食用调味品和饮料。","a":"×","m":"这三类恰恰最适合强化，如加碘盐、强化面粉。"},{"t":"tf","n":163,"s":"个人卫生“四勤”是指：勤洗手、勤剪指甲、勤洗澡和理发。","a":"×","m":"四勤是：勤洗手剪指甲、勤洗澡理发、勤洗衣服被褥、勤换工作服。题目少了衣服和工作服。"},{"t":"tf","n":164,"s":"蛋白质最好的食物来源是瘦肉、牛奶、鸡蛋、鱼类和大豆。","a":"√","m":"肉蛋奶鱼豆，都是优质蛋白。"},{"t":"tf","n":165,"s":"厨房卫生技术主要有厨房设备安全技术、防暑降温和照明技术等。","a":"×","m":"这些属于“安全/劳动保护”，不是“卫生技术”，概念张冠李戴。"},{"t":"tf","n":166,"s":"燃料一般分为固体燃料、液体燃料和气体燃料。","a":"√","m":"固、液、气三态，对。"},{"t":"tf","n":167,"s":"使用刀具时，不得分散注意力去做其他的事。","a":"√","m":"安全常识，对。"},{"t":"tf","n":168,"s":"用电烤箱进行加工时，必须有人值守，使用完毕后不需要切断总电源。","a":"×","m":"用完必须断电，“不需要”错。"},{"t":"tf","n":169,"s":"内部因素主要有分解作用和呼吸作用。","a":"×","m":"引起原料变质的内部因素是呼吸作用和酶的作用，不是“分解作用”。"},{"t":"tf","n":170,"s":"糖渍保存法，糖的比例浓度一般控制在20%~60%范围内。","a":"√","m":"按卷面答案为√。"},{"t":"tf","n":171,"s":"气调保存法主要是降低二氧化碳的含量，达到长期保存的目的。","a":"×","m":"气调是降低氧气、提高二氧化碳，题目说反了。"},{"t":"tf","n":172,"s":"玉兰片是以冬笋为原料加工而成，其质量以色泽微黄，笋节疏展，无焦片霉蛀为佳。","a":"×","m":"好玉兰片色白、笋节紧密，“微黄、疏展”是次品。"},{"t":"tf","n":173,"s":"鲆鱼主产于我国黄海渔场。","a":"×","m":"按卷面答案为×，鲆鱼不只产于黄海，渤海、东海也产。"},{"t":"tf","n":174,"s":"干巴菌为野生品种，主要出产于云南的雨林地区。","a":"×","m":"干巴菌长在云南的松林里，不是雨林。"},{"t":"tf","n":175,"s":"碳酸钠的致嫩作用根本上说是因为改变了蛋白质的成分组成，形成质嫩的口感。","a":"×","m":"碱只改变蛋白质的结构（提高吸水性），成分没变。"},{"t":"tf","n":176,"s":"鳗鱼的初步加工，首先是将其烫煮致死，而后去膜，去鳃，去内脏。","a":"×","m":"按卷面答案为×，“烫煮致死”的处理方法不对。"},{"t":"tf","n":177,"s":"比目鱼的去皮加工方法是：应选择肛门处切入刀口，将鱼皮撕掉。","a":"×","m":"比目鱼去皮应从头部（或尾部）切口往下撕，不是肛门处。"},{"t":"tf","n":178,"s":"猪元宝肉，几乎全是瘦肉、肉质较嫩、肉色红润。","a":"√","m":"元宝肉在后腿，瘦而嫩，对。"},{"t":"tf","n":179,"s":"竹荪的涨发时间一般为60分钟以上。","a":"×","m":"竹荪很薄，泡10来分钟就好，太久会烂。"},{"t":"tf","n":180,"s":"将牛蹄筋加调料继续蒸一下，目的是弥补涨发不足。","a":"×","m":"加调料蒸是为了去异味、增香，不是补涨发。"},{"t":"tf","n":181,"s":"点缀花在使用时，点缀花的色彩要特别鲜艳，以起到衬托的作用。","a":"×","m":"点缀是“配角”，颜色要与主菜协调，不能抢戏。"},{"t":"tf","n":182,"s":"将经过加工的各种装饰花型，围摆或镶嵌在整盘的四周或中心，此技法称装饰点缀花。","a":"√","m":"定义题，对。"},{"t":"tf","n":183,"s":"菜肴造型是技术、艺术的结合。","a":"×","m":"按卷面答案为×：菜肴造型还要讲“食用性”，只说技术＋艺术不全。"},{"t":"tf","n":184,"s":"就追求本味而言，普通基础汤应以单一原料的汤为佳。","a":"√","m":"单一原料味正，不串味，对。"},{"t":"tf","n":185,"s":"水淀粉是芡汁的主要原料。","a":"√","m":"勾芡就靠水淀粉，对。"},{"t":"tf","n":186,"s":"冷盘的组装手段在冷盘制作工艺中尤为重要，它是实现美感的唯一途径。","a":"×","m":"看到“唯一”就要警惕，色、形、刀工都能产生美感。"},{"t":"tf","n":187,"s":"工艺冷盘又称为看盘，所以它的美术性很高，只有形式美，才会使人产生美感。","a":"×","m":"“只有……才”太绝对，还要讲食用。"},{"t":"tf","n":188,"s":"花色冷盘的拼摆只要将其带汁的菜肴分开即成，菜肴味的轻重无需考虑。","a":"×","m":"口味轻重必须考虑，“无需考虑”错。"},{"t":"tf","n":189,"s":"在冷菜装盘时，不能用作盖面的料，可以垫底，这样不仅减少浪费，还可以加大食用量。","a":"√","m":"和135题对应：边角料垫底，对。"},{"t":"tf","n":190,"s":"点缀品要求能够食用，所以对一些生料注意卫生消毒。","a":"√","m":"能吃就要消毒，对。"},{"t":"tf","n":191,"s":"平面式花色拼盘，以食用为主，是讲究实惠的花色冷盘。","a":"√","m":"平面式简单实惠，对。"},{"t":"tf","n":192,"s":"花色冷盘的装盘工艺造型艺术，因它从属烹饪，故在构图上有很大的约束性。","a":"√","m":"受原料和食用要求限制，不能随便画，对。"},{"t":"tf","n":193,"s":"烹饪活动是人类特有的，它必须是按照不同的文化规范对可食性原料进行调整加热。","a":"√","m":"只有人类会做饭，对。"},{"t":"tf","n":194,"s":"备料工序包括辅助工作和红案工作。","a":"√","m":"按卷面答案为√。"},{"t":"tf","n":195,"s":"热菜助理工作包括装盘整理和排菜。","a":"×","m":"按卷面答案为×，装盘、排菜不属于热菜助理的工作范围。"},{"t":"tf","n":196,"s":"干煸菜肴原料不用过油处理，不进行芡汁处理。","a":"√","m":"干煸靠小火煸干水分，不过油、不勾芡，对。"},{"t":"tf","n":197,"s":"香菜在芫爆菜中既是配料又是调料。","a":"√","m":"芫爆的“芫”就是芫荽（香菜），对。"},{"t":"tf","n":198,"s":"滑熘菜，主料形状多以形状较大的片、条等形状为主。","a":"×","m":"滑熘多用小型的丁、丝、片，不是“较大”。"},{"t":"tf","n":199,"s":"煎制主料不可煎制整形原料，不好成熟。","a":"×","m":"煎整条鱼很常见，“不可”错。"},{"t":"tf","n":200,"s":"铁扒法是中西合璧式扒法。","a":"√","m":"铁扒来自西餐，被中餐借用，对。"}];
+const BY = {}; BANK.forEach(q=>BY[q.n]=q);
+const COUNTS = [10,20,30,40,50,60,70,80,90,100,0], L = ["A","B","C","D"], KEY = "cookQuizV2";
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text!=null) e.textContent = text; return e; };
+
+// ---------- 本地保存 ----------
+function load(){
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){}
+  if(!s){
+    s = { total:0, correct:0, seen:{}, wrong:[], round:null };
+    try{ const old = JSON.parse(localStorage.getItem("wrongBook")||"[]"); if(Array.isArray(old)) s.wrong = old; }catch(e){}
+  }
+  s.wrong = (s.wrong||[]).filter(n=>BY[n]);
+  s.set = Object.assign({sound:true, n:20, skin:"paper", buddy:"girl"}, s.set||{}); s.combo = s.combo||0;
+  s.fav = (s.fav||[]).filter(n=>BY[n]); s.daily = Object.assign({goal:20,days:{}}, s.daily||{}); s.exams = s.exams||[];
+  return s;
+}
+let S = load();
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+// ---------- 抽题 ----------
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function start(pool, mode, size){
+  if(!pool.length) return;
+  if(!start.force && !start.first && S.round && S.round.mode==="exam" && !S.round.submitted){ ask("正在模拟考试，现在开始新的练习会放弃这次考试。确定吗？","放弃考试",()=>{ start.force=true; start(pool,mode,size); start.force=false; }); return; }
+  const N = size ? Math.min(size,pool.length) : (S.set.n || pool.length);
+  S.round = { ids: shuffle(pool).slice(0, N).map(q=>q.n), idx:0, answers:[], mode };
+  save(); view = "quiz";
+  if(start.first){ start.first=false; const nj=$("#nojs"); if(nj) nj.remove(); motion=null; render(); return; }
+  leave(()=>{ motion="next"; render(); });
+}
+const R = () => S.round;
+const cur = () => R().ids.map(n=>BY[n]).filter(Boolean);
+let view = "quiz", exportText = "";
+
+
+// ---------- 冬日厨房：雪、蒸汽、火星、音效 ----------
+const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cvF = $("#fx"), gF = cvF.getContext("2d");
+let W=0,H=0,DPR=1, parts=[], running=false;
+function size(){ DPR=Math.min(window.devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cvF.width=W*DPR; cvF.height=H*DPR; gF.setTransform(DPR,0,0,DPR,0,0); }
+size(); addEventListener("resize", size);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function loop(){
+  running = !document.hidden && parts.length>0;
+  gF.clearRect(0,0,W,H);
+  if(!running) return;
+  for(let i=parts.length-1;i>=0;i--){ const p=parts[i]; p.t++;
+    if(p.t>p.life){ parts.splice(i,1); continue; }
+    const k=p.t/p.life; p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.vx*=.97; p.vy*=.97;
+    gF.globalAlpha=(1-k)*p.a; gF.fillStyle=p.c; gF.beginPath(); gF.arc(p.x,p.y,p.r*(1-k*.5),0,6.283); gF.fill(); }
+  gF.globalAlpha=1; requestAnimationFrame(loop);
+}
+function kick(){ if(!running) requestAnimationFrame(loop); }
+document.addEventListener("visibilitychange", kick);
+// 连对 5、10、15… 时，从印章处溅出几点朱砂与金粉
+function burstRight(rect, big){
+  if(RM || !rect) return;
+  const cx = rect.right - 37, cy = rect.top + rect.height/2, red=css("--red"), gold=css("--gold");
+  const N = big ? 46 : 16;
+  for(let i=0;i<N;i++){ const a=Math.random()*6.283, v=(big?1.8:1.2)+Math.random()*(big?4:2.4);
+    parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.04,r:1.4+Math.random()*2.2,c:i%3?red:gold,a:.85,life:34+Math.random()*24,t:0}); }
+  kick();
+}
+// 音效：代码合成，不需要音频文件
+let AC=null;
+function tone(f, t0, dur, type, vol, f2){
+  const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f, AC.currentTime+t0);
+  if(f2) o.frequency.exponentialRampToValueAtTime(f2, AC.currentTime+t0+dur);
+  g.gain.setValueAtTime(0.0001, AC.currentTime+t0); g.gain.exponentialRampToValueAtTime(vol, AC.currentTime+t0+.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime+t0+dur); o.connect(g).connect(AC.destination); o.start(AC.currentTime+t0); o.stop(AC.currentTime+t0+dur+.05);
+}
+function sfx(kind){
+  if(!S.set.sound) return;
+  try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); }catch(e){ return; }
+  if(kind==="right"){ tone(180,0,.12,"sine",.35,90); tone(1046,.03,.22,"sine",.14); tone(1568,.09,.26,"sine",.09); }
+  else if(kind==="wrong"){ tone(170,0,.14,"sine",.35,80); tone(300,.03,.28,"triangle",.14,190); }
+  else if(kind==="combo"){ [784,988,1175,1568].forEach((f,i)=>tone(f,i*.06,.2,"sine",.18)); }
+  else if(kind==="tap"){ tone(1400,0,.05,"sine",.08); }
+  else if(kind==="swish"){ tone(420,0,.16,"sine",.09,880); tone(660,.05,.14,"sine",.05,1320); }
+  else if(kind==="page"){ tone(660,0,.12,"sine",.08); tone(880,.07,.16,"sine",.07); }
+  else if(kind==="finish"){ [523,659,784,1046].forEach((f,i)=>tone(f,i*.12,.35,"triangle",.22)); }
+}
+const SKINS = [ {id:"paper", name:"宣纸朱印", dot:"linear-gradient(135deg,#f3efe6 50%,#b4301f 50%)"},
+                {id:"celadon", name:"青瓷", dot:"linear-gradient(135deg,#e2ebe7 50%,#2c4f85 50%)"} ];
+function applySkin(){ const r=document.documentElement; if(S.set.skin && S.set.skin!=="paper") r.dataset.skin=S.set.skin; else delete r.dataset.skin; }
+// ---------- 新功能：每日目标 / 收藏 / 弹窗 / 模拟考试 / 顽固题 / 搜题 / 背题 ----------
+const todayKey = () => dayKey(0);
+function dayKey(off){ const d=new Date(); d.setDate(d.getDate()-off); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function streakDays(){ const g=S.daily.goal, D=S.daily.days; let off=(D[dayKey(0)]||0)>=g?0:1, n=0; while((D[dayKey(off)]||0)>=g){ n++; off++; } return n; }
+function addDaily(k){ const t=todayKey(), D=S.daily.days, b=D[t]||0; D[t]=b+k; if(b<S.daily.goal && D[t]>=S.daily.goal) setTimeout(celebrateDaily,800); }
+function drawDaily(){
+  const d=$("#daily"), g=S.daily.goal, c=Math.min(S.daily.days[todayKey()]||0,g), st=streakDays();
+  d.className = "daily"+(c>=g?" done":"");
+  d.innerHTML = `<span>今日 ${c}/${g}</span><i class="db"><b style="width:${c/g*100}%"></b></i><span>${c>=g?"已达标 · ":""}连续 ${st} 天</span>`;
+}
+let toastT=0;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2600); }
+function burstAt(cx,cy,big){
+  if(RM) return; const red=css("--red"), gold=css("--gold"), N=big?60:16;
+  for(let i=0;i<N;i++){ const a=Math.random()*6.283, v=(big?2:1.2)+Math.random()*(big?4.5:2.4);
+    parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.05,r:1.5+Math.random()*2.4,c:i%3?gold:red,a:.9,life:40+Math.random()*30,t:0}); }
+  kick();
+}
+function celebrateDaily(){ toast(`今日目标达成！已连续 ${streakDays()} 天`); sfx("finish"); burstAt(W/2,H*.3,true); drawDaily(); }
+function ask(msg, okText, cb){
+  const m=$("#modal"); $("#mmsg").textContent=msg; $("#mok").textContent=okText||"确定"; m.hidden=false;
+  const close=()=>{ m.hidden=true; };
+  $("#mok").onclick=()=>{ close(); cb(); }; $("#mno").onclick=close; m.onclick=e=>{ if(e.target===m) close(); };
+}
+const isFav = n => S.fav.includes(n);
+function favBtn(n){
+  const b=el("button","fav"+(isFav(n)?" on":""), isFav(n)?"★":"☆"); b.type="button"; b.setAttribute("aria-label","收藏这道题");
+  b.onclick=e=>{ e.stopPropagation(); if(isFav(n)) S.fav=S.fav.filter(x=>x!==n); else S.fav.push(n); save();
+    b.classList.toggle("on",isFav(n)); b.textContent=isFav(n)?"★":"☆"; sfx("tap");
+    if(!RM) b.animate([{transform:"scale(1)"},{transform:"scale(1.6) rotate(18deg)"},{transform:"scale(1)"}],{duration:320,easing:EASE_OUT}); };
+  return b;
+}
+const fmt = ms => { const s=Math.ceil(ms/1000); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
+function go(v){ leave(()=>{ view=v; exportText=""; motion="view"; render(); },"up"); }
+function nav(v){ sfx("page"); go(view===v?"quiz":v); }
+const tough = () => BANK.filter(q=>S.seen[q.n]&&S.seen[q.n].w>0).sort((a,b)=>{ const A=S.seen[a.n], B=S.seen[b.n]; return B.w-A.w || B.w/(B.r+B.w)-A.w/(A.r+A.w); }).slice(0,20);
+
+// ----- 模拟考试 -----
+let examSheet=false, examT=0;
+const leftMs = r => Math.max(0, r.exam.t0+r.exam.limit-Date.now());
+function ensureExamTimer(){
+  const r=R(), on=r&&r.mode==="exam"&&!r.submitted;
+  if(!on){ clearInterval(examT); examT=0; return; }
+  if(examT) return;
+  examT=setInterval(()=>{ const r=R(); if(!r||r.mode!=="exam"||r.submitted){ clearInterval(examT); examT=0; return; }
+    const l=leftMs(r); if(l<=0){ submitExam(true); return; }
+    const t=$("#examClock"); if(view==="quiz"&&t){ t.textContent=fmt(l); t.className=l<300000?"warn":""; } },1000);
+}
+function startExam(n,min){
+  if(R()&&R().mode==="exam"&&!R().submitted&&!start.force){ ask("正在模拟考试，现在开始新的考试会放弃这一次。确定吗？","放弃并重考",()=>{ start.force=true; startExam(n,min); start.force=false; }); return; }
+  S.round={ ids:shuffle(BANK).slice(0,n).map(q=>q.n), idx:0, answers:[], mode:"exam", exam:{t0:Date.now(),limit:min*60000,n,min}, submitted:false };
+  save(); view="quiz"; examSheet=false; sfx("swish"); leave(()=>{ motion="next"; render(); });
+}
+function submitExam(auto){
+  const r=R(); if(!r||r.mode!=="exam"||r.submitted) return;
+  const set=cur(); let ok=0, answered=0;
+  set.forEach((q,i)=>{ const a=r.answers[i]; if(a==null) return; answered++;
+    const s=S.seen[q.n]||(S.seen[q.n]={r:0,w:0}); S.total++;
+    if(a===q.a){ S.correct++; s.r++; ok++; } else { s.w++; if(!S.wrong.includes(q.n)) S.wrong.push(q.n); } });
+  r.submitted=true; r.idx=set.length; r.secs=Math.min(Math.round((Date.now()-r.exam.t0)/1000), r.exam.min*60); r.auto=!!auto; r.celebrated=false;
+  S.exams.push({d:todayKey(),n:set.length,ok,score:Math.round(ok/set.length*100),secs:r.secs}); if(S.exams.length>30) S.exams.shift();
+  addDaily(answered); save(); ensureExamTimer(); examSheet=false;
+  if(auto) toast("考试时间到，已自动交卷");
+  if(view==="quiz"){ motion="view"; render(); }
+}
+function renderExam(){
+  sheetHide(); const set=cur(), r=R(), ans=r.answers, q=set[r.idx];
+  const done=ans.filter(a=>a!=null).length, pos=$("#pos"); pos.innerHTML="";
+  $("#prog").style.width=(done/set.length*100)+"%";
+  const tl=$("#tally"); tl.innerHTML=""; tl.append("剩余 "); const clk=el("b",null,fmt(leftMs(r))); clk.id="examClock"; if(leftMs(r)<300000) clk.className="warn"; tl.append(clk); tl.append(`　${done}/${set.length}`);
+  const qn=el("span","qno"); qn.appendChild(el("em",null,"考试")); qn.append(String(r.idx+1).padStart(2,"0")); qn.appendChild(el("small",null,"/ "+set.length)); pos.appendChild(qn);
+  const st=$("#stage"); st.innerHTML=""; const card=el("div","card");
+  const tg=el("div","tag hasfav",`${q.t==="tf"?"判断题":"单项选择题"} · 模拟考试（交卷后才显示对错）`); tg.appendChild(favBtn(q.n)); card.appendChild(tg);
+  card.appendChild(el("p","q",q.s));
+  const opts=q.t==="tf"?["√ 正确","× 错误"]:q.o, keys=q.t==="tf"?["√","×"]:L, box=el("div","opts");
+  opts.forEach((o,i)=>{ const k=keys[i], b=el("button","opt"+(ans[r.idx]===k?" sel":"")); b.type="button";
+    if(q.t!=="tf") b.appendChild(el("b",null,k)); b.appendChild(el("span",null,o));
+    b.onclick=()=>{ r.answers[r.idx]=k; save(); sfx("tap"); [...box.children].forEach((x,j)=>x.classList.toggle("sel",keys[j]===k));
+      const d=r.answers.filter(a=>a!=null).length; $("#prog").style.width=(d/set.length*100)+"%"; const t2=$("#tally"); const c2=$("#examClock"); if(c2){ t2.lastChild.textContent=`　${d}/${set.length}`; } };
+    box.appendChild(b); });
+  card.appendChild(box);
+  const nv=el("div","nav split");
+  const pv=el("button",null,"上一题"); pv.type="button"; pv.disabled=r.idx===0; pv.onclick=()=>{ sfx("swish"); leave(()=>{ r.idx--; save(); motion="next"; render(); }); };
+  const sh=el("button",null,examSheet?"收起答题卡":"答题卡"); sh.type="button"; sh.onclick=()=>{ sfx("tap"); examSheet=!examSheet; motion=null; render(); };
+  const last=r.idx===set.length-1;
+  const nx=el("button","primary",last?"交卷":"下一题"); nx.type="button";
+  nx.onclick=()=>{ if(last) return askSubmit(); sfx("swish"); leave(()=>{ r.idx++; save(); motion="next"; render(); }); };
+  nv.appendChild(pv); nv.appendChild(sh); nv.appendChild(nx); card.appendChild(nv);
+  if(examSheet){
+    const g=el("div","sheet"); set.forEach((_,i)=>{ const b=el("button",(ans[i]!=null?"done":"")+(i===r.idx?" cur":""),String(i+1)); b.type="button"; b.onclick=()=>{ sfx("tap"); r.idx=i; examSheet=false; save(); motion=null; render(); }; g.appendChild(b); });
+    card.appendChild(g);
+    const sb=el("button","primary","交卷"); sb.type="button"; sb.onclick=askSubmit; card.appendChild(sb);
+  }
+  st.appendChild(card); enter(card);
+}
+function askSubmit(){ const r=R(), un=r.answers.length>=0?cur().filter((_,i)=>r.answers[i]==null).length:0;
+  ask(un?`还有 ${un} 题没答，确定交卷吗？没答的题按错算。`:"全部答完了，确定交卷吗？","交卷",()=>submitExam(false)); }
+
+// ----- 更多（菜单） -----
+function mrow(title,desc,fn,disabled){ const b=el("button","mrow"); b.type="button"; b.appendChild(el("b",null,title)); b.appendChild(el("small",null,desc)); b.disabled=!!disabled; b.onclick=fn; return b; }
+function renderMore(){
+  $("#pos").innerHTML='<span class="qno word">更多练习</span>'; $("#tally").textContent=""; $("#prog").style.width="0";
+  const st=$("#stage"); st.innerHTML=""; const card=el("div","card"), r=R();
+  card.appendChild(el("div","tag","模拟考试　限时 · 不显示对错 · 交卷后出成绩（60 分及格）"));
+  if(r&&r.mode==="exam"&&!r.submitted) card.appendChild(mrow("继续考试",`剩余 ${fmt(leftMs(r))}，已答 ${r.answers.filter(a=>a!=null).length}/${r.ids.length}`,()=>{ sfx("page"); go("quiz"); }));
+  [[30,30],[50,50],[BANK.length,150]].forEach(([n,m])=>card.appendChild(mrow(n===BANK.length?`全部 ${n} 题`:`${n} 题`,`限时 ${m} 分钟`,()=>startExam(n,m))));
+  card.appendChild(el("div","tag","针对练习"));
+  const t=tough();
+  card.appendChild(mrow("顽固题 Top 20",t.length?`按累计答错次数，挑出你最容易错的 ${t.length} 题`:"还没有答错记录，先去刷几轮",()=>{ sfx("swish"); start(t,"tough",20); },!t.length));
+  card.appendChild(mrow(`收藏练习（${S.fav.length}）`,S.fav.length?"只练你点了星的题":"答题时点右上角的星就能收藏",()=>{ sfx("swish"); start(BANK.filter(q=>isFav(q.n)),"fav"); },!S.fav.length));
+  card.appendChild(el("div","tag","查题与背题"));
+  card.appendChild(mrow("搜题","输入题号或关键词，直接看答案和口诀",()=>{ sfx("page"); go("search"); }));
+  card.appendChild(mrow("背题模式","不答题，像翻卡片一样看题、答案和口诀",()=>{ sfx("page"); go("study"); }));
+  card.appendChild(el("div","tag","每日目标"));
+  const g=S.daily.goal, c=S.daily.days[todayKey()]||0;
+  card.appendChild(el("div","sub",`今日已做 ${c} 题，目标 ${g} 题，已连续达标 ${streakDays()} 天。每天做够目标题数就算一天。`));
+  const gb=el("div","bar"); [10,20,30,50].forEach(n=>{ const b=el("button",S.daily.goal===n?"primary":null,n+" 题"); b.type="button"; b.onclick=()=>{ S.daily.goal=n; save(); sfx("tap"); motion=null; render(); }; gb.appendChild(b); });
+  card.appendChild(gb);
+  const bar=el("div","bar"); const back=el("button",null,"返回首页"); back.type="button"; back.onclick=()=>{ sfx("page"); go("home"); }; bar.appendChild(back); card.appendChild(bar);
+  st.appendChild(card); enter(card);
+}
+
+// ----- 搜题 -----
+let searchQ="";
+function fullItem(q){
+  const d=wrongItem(q,null); d.classList.add("hasfav"); d.insertBefore(favBtn(q.n),d.firstChild);
+  if(q.t!=="tf"){ const o=el("div","sub",q.o.map((x,j)=>`${L[j]}、${x}`).join("　")); d.insertBefore(o,d.children[2]); }
+  return d;
+}
+function searchHits(s){
+  s=s.trim(); if(!s) return [];
+  if(/^\d+$/.test(s)) return BANK.filter(q=>String(q.n)===s);
+  const ks=s.toLowerCase().split(/\s+/);
+  return BANK.filter(q=>{ const h=(q.s+(q.o||[]).join("")+q.m).toLowerCase(); return ks.every(k=>h.includes(k)); });
+}
+function renderSearch(){
+  $("#pos").innerHTML='<span class="qno word">搜题</span>'; $("#tally").textContent=""; $("#prog").style.width="0";
+  const st=$("#stage"); st.innerHTML=""; const card=el("div","card");
+  const inp=el("input"); inp.type="search"; inp.id="sq"; inp.placeholder="输入题号或关键词，如 137、刀工、火候"; inp.value=searchQ; inp.autocomplete="off"; card.appendChild(inp);
+  const info=el("div","sub"), list=el("div","list"); card.appendChild(info); card.appendChild(list);
+  const upd=()=>{ list.innerHTML=""; const h=searchHits(searchQ);
+    info.textContent = !searchQ.trim()?"例：输入 137 看第 137 题；输入“刀工”找所有相关题。":(h.length?`找到 ${h.length} 题${h.length>40?"，只显示前 40 题":""}`:"没有找到，换个关键词试试。");
+    h.slice(0,40).forEach(q=>list.appendChild(fullItem(q))); };
+  inp.oninput=()=>{ searchQ=inp.value; upd(); }; upd();
+  const bar=el("div","bar"); const back=el("button",null,"返回"); back.type="button"; back.onclick=()=>{ sfx("page"); go("more"); }; bar.appendChild(back); card.appendChild(bar);
+  st.appendChild(card); enter(card);
+}
+
+// ----- 背题模式 -----
+let studyF="all", studyI=0, studyShow=false;
+function studyList(){ const l=studyF==="fav"?BANK.filter(q=>isFav(q.n)):studyF==="wrong"?BANK.filter(q=>S.wrong.includes(q.n)):BANK; return l.slice().sort((a,b)=>a.n-b.n); }
+function stepStudy(d,len){ sfx("swish"); leave(()=>{ studyI=(studyI+d+len)%len; studyShow=false; motion="next"; render(); }); }
+function renderStudy(){
+  const list=studyList(); if(studyI>=list.length) studyI=0;
+  const pos=$("#pos"); pos.innerHTML=""; const qn=el("span","qno"); qn.appendChild(el("em",null,"背题")); qn.append(String(list.length?studyI+1:0).padStart(2,"0")); qn.appendChild(el("small",null,"/ "+list.length)); pos.appendChild(qn);
+  $("#tally").textContent=""; $("#prog").style.width=(list.length?(studyI+1)/list.length*100:0)+"%";
+  const st=$("#stage"); st.innerHTML=""; const card=el("div","card");
+  const chips=el("div","bar");
+  [["all","全部"],["fav",`收藏（${S.fav.length}）`],["wrong",`错题（${S.wrong.length}）`]].forEach(([k,t])=>{ const b=el("button",studyF===k?"primary":null,t); b.type="button"; b.onclick=()=>{ sfx("tap"); studyF=k; studyI=0; studyShow=false; motion=null; render(); }; chips.appendChild(b); });
+  const hb=el("button","ghost",S.set.studyHide?"答案：已遮住":"答案：直接显示"); hb.type="button"; hb.onclick=()=>{ S.set.studyHide=!S.set.studyHide; studyShow=false; save(); sfx("tap"); motion=null; render(); }; chips.appendChild(hb);
+  card.appendChild(chips);
+  if(!list.length){ card.appendChild(el("div","empty",studyF==="fav"?"还没有收藏的题。答题时点右上角的星就能收藏。":"错题本是空的。")); }
+  else {
+    const q=list[studyI], show=!S.set.studyHide||studyShow;
+    const tg=el("div","tag hasfav",`${q.t==="tf"?"判断题":"单项选择题"} · 原卷第 ${q.n} 题`); tg.appendChild(favBtn(q.n)); card.appendChild(tg);
+    card.appendChild(el("p","q",q.s));
+    const opts=q.t==="tf"?["√ 正确","× 错误"]:q.o, keys=q.t==="tf"?["√","×"]:L, box=el("div","opts");
+    opts.forEach((o,i)=>{ const b=el("button","opt static"+(show&&keys[i]===q.a?" right":"")); b.type="button"; b.tabIndex=-1;
+      if(q.t!=="tf") b.appendChild(el("b",null,keys[i])); b.appendChild(el("span",null,o)); if(show&&keys[i]===q.a) b.appendChild(el("span","mk","正确答案")); box.appendChild(b); });
+    card.appendChild(box);
+    if(show){ const n=el("div","note"); n.appendChild(el("strong",null,"记一记")); n.append(q.m); card.appendChild(n); }
+    else { const rv=el("button","primary","点这里翻看答案"); rv.type="button"; rv.onclick=()=>{ sfx("page"); studyShow=true; motion=null; render(); }; card.appendChild(rv); }
+    const nv=el("div","nav split");
+    const pv=el("button",null,"上一题"); pv.type="button"; pv.onclick=()=>stepStudy(-1,list.length);
+    const nx=el("button","primary","下一题"); nx.type="button"; nx.onclick=()=>stepStudy(1,list.length);
+    nv.appendChild(pv); nv.appendChild(nx); card.appendChild(nv);
+    card.appendChild(el("div","sub","也可以在题目上左右滑动翻页。"));
+    let tx=null; card.addEventListener("touchstart",e=>{ tx=e.touches[0].clientX; },{passive:true});
+    card.addEventListener("touchend",e=>{ if(tx==null) return; const dx=e.changedTouches[0].clientX-tx; tx=null; if(Math.abs(dx)>70) stepStudy(dx<0?1:-1,list.length); },{passive:true});
+  }
+  const bar=el("div","bar"); const back=el("button",null,"返回"); back.type="button"; back.onclick=()=>{ sfx("page"); go("more"); }; bar.appendChild(back); card.appendChild(bar);
+  st.appendChild(card); enter(card);
+}
+
+
+// ----- 底部反馈卡 -----
+let sheetTok=0;
+function sheetShow(children, animate, after){
+  const f=$("#fb"), was=!f.hidden, tok=++sheetTok;
+  f.getAnimations().forEach(a=>a.cancel());
+  f.innerHTML=""; children.forEach(c=>f.appendChild(c)); f.hidden=false;
+  if(animate && !was && canAnim(f)){
+    const a=f.animate([{opacity:0,transform:"translateY(32px) scale(.985)"},{opacity:1,transform:"none"}],{duration:340,easing:EASE_OUT});
+    a.onfinish=()=>{ if(tok===sheetTok && after) after(); };
+  } else if(after) after();
+}
+function sheetHide(){
+  const f=$("#fb"); if(f.hidden) return; const tok=++sheetTok;
+  if(!canAnim(f)){ f.hidden=true; return; }
+  const a=f.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(14px)"}],{duration:160,easing:EASE_IN,fill:"forwards"});
+  a.onfinish=()=>{ if(tok===sheetTok){ f.hidden=true; } a.cancel(); };
+}
+function fixScroll(){ const f=$("#fb"); if(!f.hidden && f.scrollIntoView) f.scrollIntoView({block:"nearest",behavior:RM?"auto":"smooth"}); }
+
+// ----- 首页 -----
+let homeSaid=false;
+function tile(title,sub,cls,fn,disabled){ const b=el("button","tile "+(cls||"")); b.type="button"; b.appendChild(el("b",null,title)); b.appendChild(el("small",null,sub)); b.disabled=!!disabled; b.onclick=fn; return b; }
+function renderHome(){
+  $("#prog").style.width="0";
+  const st=$("#stage"); st.innerHTML=""; const card=el("div","card home");
+  const g=S.daily.goal, c=Math.min(S.daily.days[todayKey()]||0,g), acc=S.total?Math.round(S.correct/S.total*100)+"%":"—";
+  const hero=el("div","hero"), fl=el("span","flame big"); setFlame(fl,S.combo);
+  const info=el("div","hinfo"); info.appendChild(el("div","hbig",`今日 ${c}/${g}`));
+  const db=el("i","db"); const bb=el("b"); bb.style.width=(c/g*100)+"%"; db.appendChild(bb); info.appendChild(db);
+  info.appendChild(el("div","sub",`连续达标 ${streakDays()} 天　连对 ${S.combo}　正确率 ${acc}`));
+  hero.appendChild(fl); hero.appendChild(info); card.appendChild(hero);
+  const B=S.set.buddy, P=BUDDY[B]; let tb=null;
+  if(P){ tb=talkBox(B,"idle"); card.appendChild(tb); }
+  const grid=el("div","tiles"), r=R();
+  const resumable = r && (r.mode==="exam" ? !r.submitted : r.idx<r.ids.length);
+  if(resumable){
+    if(r.mode==="exam") grid.appendChild(tile("继续考试",`剩余 ${fmt(leftMs(r))}，已答 ${r.answers.filter(a=>a!=null).length}/${r.ids.length}`,"primary wide",()=>{ sfx("page"); go("quiz"); }));
+    else grid.appendChild(tile("继续答题",`${({wrong:"错题重刷",tough:"顽固题",fav:"收藏练习"})[r.mode]||"本轮"}　第 ${r.idx+1}/${r.ids.length} 题`,"primary wide",()=>{ sfx("page"); go("quiz"); }));
+  }
+  grid.appendChild(tile("开始刷题",S.set.n?`新抽 ${S.set.n} 题`:`全部 ${BANK.length} 题`,resumable?"":"primary wide",()=>{ sfx("swish"); start(BANK,"all"); }));
+  grid.appendChild(tile("错题重刷",S.wrong.length?`${S.wrong.length} 题`:"暂时没有错题","",()=>{ sfx("swish"); startWrong(); },!S.wrong.length));
+  grid.appendChild(tile("统计","正确率 · 错题本 · 考试记录","",()=>{ sfx("page"); go("stats"); }));
+  grid.appendChild(tile("更多练习","模拟考试 · 顽固题 · 搜题 · 背题","wide",()=>{ sfx("page"); go("more"); }));
+  card.appendChild(grid); st.appendChild(card); enter(card);
+  if(canAnim(card)) grid.querySelectorAll(".tile").forEach((t,i)=>t.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:320,delay:120+i*50,easing:EASE_OUT,fill:"backwards"}));
+  if(tb){ say(tb, pickLine(P.hi), B, !homeSaid); homeSaid=true; }
+}
+
+function nLabel(){ return S.set.n ? `重新抽${S.set.n}题` : "重做全部题"; }
+function setCount(c){
+  if(S.set.n===c) return closeDrawer();
+  S.set.n=c; save(); sfx("tap"); syncCount(); closeDrawer();
+  const r=S.round, fresh = !r || r.answers.filter(a=>a!=null).length===0 || r.idx>=r.ids.length;
+  const h=$("#cntHint");
+  if(fresh && view==="quiz") { h.textContent=""; start(BANK,"all"); }
+  else { h.textContent="　下一轮生效"; clearTimeout(setCount.t); setCount.t=setTimeout(()=>h.textContent="",2500); }
+}
+function syncCount(){
+  $("#cntLabel").textContent = S.set.n ? `${S.set.n} 题` : "全部";
+  $("#btnNew").textContent = nLabel();
+}
+function buildCounts(){
+  const d=$("#drawer"); d.innerHTML=""; const inn=el("div","in");
+  const row = el("div","row"); row.appendChild(el("span",null,"音效"));
+  const sw = el("button","switch"+(S.set.sound?" on":"")); sw.type="button"; sw.id="tgSound"; sw.setAttribute("aria-label","音效开关"); sw.setAttribute("aria-pressed",S.set.sound);
+  sw.onclick=e=>{ e.stopPropagation(); S.set.sound=!S.set.sound; save(); sw.classList.toggle("on",S.set.sound); sw.setAttribute("aria-pressed",S.set.sound); sfx("tap"); };
+  row.appendChild(sw); inn.appendChild(row);
+  inn.appendChild(el("div","cap","主题"));
+  const sk = el("div","skins");
+  SKINS.forEach(t=>{ const b=el("button",S.set.skin===t.id?"on":null); b.type="button"; b.id=`skin-${t.id}`;
+    const dot=el("i"); dot.style.background=t.dot; b.appendChild(dot); b.append(t.name);
+    b.onclick=e=>{ e.stopPropagation(); if(S.set.skin===t.id) return; S.set.skin=t.id; save(); sfx("tap");
+      const swap=()=>{ applySkin(); [...sk.children].forEach(x=>x.classList.toggle("on",x===b)); };
+      if(document.startViewTransition && !RM) document.startViewTransition(swap); else swap(); };
+    sk.appendChild(b); });
+  inn.appendChild(sk);
+  inn.appendChild(el("div","cap","陪练小人"));
+  const bd = el("div","skins");
+  BUDDY_OPTS.forEach(t=>{ const b=el("button",S.set.buddy===t.id?"on":null); b.type="button"; b.id=`buddy-${t.id}`;
+    if(t.id!=="none"){ const a=el("span","mini av"); a.innerHTML=avatar(t.id,"idle"); b.appendChild(a); }
+    b.append(t.name);
+    b.onclick=e=>{ e.stopPropagation(); if(S.set.buddy===t.id) return; S.set.buddy=t.id; save(); [...bd.children].forEach(x=>x.classList.toggle("on",x===b));
+      if(t.id!=="none"){ blip(t.id); setTimeout(()=>blip(t.id),90); setTimeout(()=>blip(t.id),180); } else sfx("tap");
+      if(view==="quiz" && R() && R().answers[R().idx]!=null) render(); };
+    bd.appendChild(b); });
+  inn.appendChild(bd);
+  inn.appendChild(el("div","cap","每轮题数"));
+  COUNTS.forEach(c=>{ const b=el("button",(S.set.n===c?"on ":"")+(c?"":"full"), c?String(c):`全部 ${BANK.length} 题`); b.type="button"; b.id=`cnt-${c}`;
+    b.onclick=e=>{ e.stopPropagation(); setCount(c); }; inn.appendChild(b); });
+  d.appendChild(inn); syncCount();
+}
+let drawerOpen=false;
+function openDrawer(){
+  buildCounts(); const d=$("#drawer"); d.hidden=false; drawerOpen=true; $("#cntBtn").setAttribute("aria-expanded","true"); sfx("tap");
+  if(canAnim(d)){ const h=d.scrollHeight;
+    d.animate([{maxHeight:"0px",opacity:.4},{maxHeight:h+"px",opacity:1}],{duration:320,easing:EASE_OUT});
+    [...d.querySelectorAll(".in button")].forEach((b,i)=>b.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:260,delay:40+i*22,easing:EASE_OUT,fill:"backwards"})); }
+}
+function closeDrawer(){
+  if(!drawerOpen) return; drawerOpen=false; const d=$("#drawer"); $("#cntBtn").setAttribute("aria-expanded","false");
+  if(canAnim(d)){ const a=d.animate([{maxHeight:d.scrollHeight+"px",opacity:1},{maxHeight:"0px",opacity:0}],{duration:200,easing:EASE_IN}); a.onfinish=()=>{ if(!drawerOpen) d.hidden=true; }; }
+  else d.hidden=true;
+}
+$("#cntBtn").onclick=e=>{ e.stopPropagation(); drawerOpen?closeDrawer():openDrawer(); };
+document.addEventListener("click",e=>{ if(drawerOpen && !$("#drawer").contains(e.target)) closeDrawer(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeDrawer(); });
+function syncToggles(){}
+let FID=0;
+const fStage = n => n<=0?0:n<3?1:n<5?2:n<10?3:4;
+const FPAL = {
+  paper:[["#cfc7bb","#b5ada1","#a39b8f"],["#ff9a3c","#f26a1b","#ffc14d"],["#ff9a3c","#e8481c","#ffd24d"],["#ffb02e","#e03a14","#fff07a"],["#8fd4ff","#3b8be0","#ffffff"]],
+  celadon:[["#cfc7bb","#b5ada1","#a39b8f"],["#7fd1b0","#2f9e7a","#b8f0d6"],["#7fd1b0","#1f8a69","#c9f5df"],["#8fe0bd","#17775a","#effff7"],["#8fd4ff","#3b8be0","#ffffff"]] };
+const F_OUT="M50 6C54 26 78 38 78 66C78 88 66 100 50 100C34 100 22 88 22 66C22 54 28 46 34 40C34 50 38 54 42 54C40 36 44 18 50 6Z";
+const F_CORE="M50 40C60 52 66 60 66 72C66 82 59 88 50 88C41 88 34 82 34 72C34 60 42 54 50 40Z";
+function setFlame(node, n, kind){
+  const st=fStage(n), skin=S.set.skin==="celadon"?"celadon":"paper", key=st+skin;
+  if(node.dataset.k!==key){
+    const c=FPAL[skin][st], id="fg"+(++FID);
+    node.dataset.k=key; node.className=node.className.replace(/\bst\d\b/g,"").trim()+" st"+st;
+    node.innerHTML='<div class="fw">'+(st===4?'<i class="fl glow"></i>':'')
+      +'<svg class="fl outer" viewBox="0 0 100 110"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs><path d="'+F_OUT+'" fill="url(#'+id+')"/></svg>'
+      +(st>=2?'<svg class="fl core" viewBox="0 0 100 110"><path d="'+F_CORE+'" fill="'+c[2]+'" opacity=".85"/></svg>':'')
+      +'</div>'+(st>=3?'<i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i>':'')+'<b class="fnum"></b>';
+  }
+  const nb=node.querySelector(".fnum"); nb.textContent=n; nb.dataset.l = n>=100?"3":n>=10?"2":"1"; node.setAttribute("aria-label","连对 "+n+" 题");
+  if(kind && !RM){ node.classList.remove("up","level","lost"); void node.offsetWidth; node.classList.add(kind); setTimeout(()=>node.classList.remove(kind),800); }
+}
+function showCombo(kind){ setFlame($("#combo"), S.combo, kind); }
+
+// ---------- 过渡动画 ----------
+const EASE_OUT="cubic-bezier(.22,1,.36,1)", EASE_IN="cubic-bezier(.55,0,1,.45)";
+let motion = null;   // "next" 换题 / "view" 切页面 / "pick" 刚答完
+const canAnim = e => !RM && e && e.animate;
+function leave(cb, dir){
+  const c = document.querySelector("#stage .card");
+  if(!canAnim(c)) return cb();
+  const a = c.animate([{opacity:1,transform:"none"},{opacity:0,transform: dir==="up"?"translateY(-8px)":"translateX(-16px)"}],{duration:120,easing:EASE_IN,fill:"forwards"});
+  let done=false; const go=()=>{ if(!done){ done=true; cb(); } };
+  a.onfinish = go; setTimeout(go, 200);
+}
+function enter(card){
+  const m = motion; motion = null;
+  if(!canAnim(card)) return;
+  if(m==="next"){
+    card.animate([{opacity:0,transform:"translateX(22px)"},{opacity:1,transform:"none"}],{duration:300,easing:EASE_OUT});
+    [...card.querySelectorAll(".opt")].forEach((o,i)=>o.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:260,delay:40+i*35,easing:EASE_OUT,fill:"backwards"}));
+  } else if(m==="view"){
+    card.animate([{opacity:0,transform:"translateY(16px)"},{opacity:1,transform:"none"}],{duration:280,easing:EASE_OUT});
+  }
+}
+function countUp(node, to, suffix){
+  if(RM){ node.textContent = to+suffix; return; }
+  const t0 = performance.now(), d = 800;
+  (function f(t){ const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3); node.textContent = Math.round(to*e)+suffix; if(k<1) requestAnimationFrame(f); })(t0);
+}
+
+// ---------- 陪练小人 ----------
+const BUDDY = {
+  girl:{ name:"小篆", tag:"冷淡", memo:"记住：", speed:40, every:3,
+    right:["……嗯，对了。","还行吧。","这种题，对是应该的。","哼，算你记住了。","不错。……别得意。"],
+    wrong:["错了。……没关系，我陪你记。","这题都能错？……下次我盯着你。","别慌，再看一遍就记住了。","……我就知道你会在这里卡住。"],
+    ask:["这题……你会吧？","慢慢看，别急。","我看着呢，选吧。","这题有点意思。","……想好了再点。"],
+    proud:["……还算有点样子。","连对三题了。……别以为我在夸你。","哼，状态不错嘛。"],
+    worry:["……慢一点，我又不催你。","没关系。深呼吸，再看一遍题。","连着错了……我在这儿，别急。"],
+    shy:["……我、我才没有很高兴。","别、别这样看着我……做得不错而已。","……你再这样，我会不好意思的。"],
+    angry:["这题我上次就跟你说过了。","同一道题，第二次了……认真点。","……你是故意气我的吗？"],
+    think:["嗯……","……让我想想。","…………"],
+    hi:["来了啊。……今天打算做几题？","……我等你好一会儿了。","别磨蹭，开始吧。我陪你。"],
+    combo:["连对{n}题。……还挺厉害的嘛。","{n}连对。我承认，你今天状态不错。"],
+    f优:["……做得很好。我早就知道你可以。","满意了吧？……我也挺满意的。"], f良:["不错。再细心一点，就完美了。"],
+    f及格:["及格了。……不过我觉得你能做得更好。"], f再练:["别垂头丧气的。错题我都记着，陪你再来一轮。"] },
+  chef:{ name:"阿火", tag:"热情", memo:"口诀：", speed:22, every:2,
+    right:["好耶！答对啦！","漂亮！火候刚刚好！","太稳了！继续冲！","对对对！就是这个！"],
+    wrong:["哎呀，差一点！没关系，咱们把它拿下！","错了不怕！记住它，下次就是送分题！","别泄气！大厨也是从错题里练出来的！"],
+    ask:["来来来，这题看着就香！","这题你肯定行！","稳住，看准了再下锅！","冲！拿下这一题！"],
+    proud:["哈哈，稳得很！","三连对！火候拿捏得死死的！","这手艺，可以出师啦！"],
+    worry:["没事没事，深呼吸，咱再来！","别灰心！下一题一定能拿下！","错两题而已，锅还热着呢！"],
+    shy:["被你夸得不好意思啦！","哎呀，别这么说，我脸都红了！","嘿嘿……其实我也有点小得意。"],
+    angry:["又错？！火都冒出来了！","同一道题再错，我可要生气啦！","这题可是重点！记牢！"],
+    think:["让我想想……","嗯……这题有点意思。","唔，该选哪个呢……"],
+    hi:["来啦来啦！今天刷哪一块？","开火开火！今天也要拿高分！","欢迎回来，大厨！"],
+    combo:["连对{n}题！锅都要烧红啦！","{n}连对！火力全开！！"],
+    f优:["太棒了！你就是明天的大厨！"], f良:["很好很好！再加把火就满分啦！"], f及格:["过啦过啦！下一轮冲更高！"], f再练:["没事！今天的错题就是明天的分数！再来！"] },
+  bun:{ name:"团团", tag:"开朗", memo:"小贴士：", speed:28, every:2,
+    right:["嘿嘿，对啦～","答对咯，团团给你鼓掌～","好厉害呀！","耶～又对一题！"],
+    wrong:["呜，错了一点点，没事儿～","摸摸头，下次一定对！","这题有点坑，团团帮你记下啦～"],
+    ask:["这题团团也想知道答案～","慢慢想，不着急哦～","嗯…你觉得是哪个呀？","加油加油，团团陪着你～"],
+    proud:["嘿嘿，团团也得意啦～","三连对！团团转圈圈～","你好厉害，团团与有荣焉～"],
+    worry:["别急别急，团团在这儿呢～","没关系的，慢慢来～","呜，团团也有点担心你，不过你可以的～"],
+    shy:["呜～别盯着团团看啦～","被夸得脸红红的～","嘿嘿，好害羞呀～"],
+    angry:["哼！团团要生气啦！","同一题又错啦，团团鼓成大包子了！","这题要记住啦，不然团团不理你～"],
+    think:["唔～团团也在想～","嗯嗯……是哪个呢？","让团团想想～"],
+    hi:["你来啦～团团等你好久啦！","嘿嘿，今天也一起加油哦～","欢迎回来～团团给你暖好座位啦～"],
+    combo:["连对{n}题！团团要转圈圈啦～","{n}连对！你今天闪闪发光～"],
+    f优:["哇～你也太棒了吧！团团骄傲！"], f良:["好棒好棒，离满分就差一点点～"], f及格:["过关啦～休息一下再来吧！"], f再练:["没关系呀，慢慢来，团团陪着你～"] }
+};
+(function blinker(){ if(RM) return;
+  (function go(){ setTimeout(()=>{ document.querySelectorAll(".talk .av").forEach(a=>{ if(Math.random()<.85){ a.classList.add("blink"); setTimeout(()=>a.classList.remove("blink"),220); } }); go(); }, 2600+Math.random()*2800); })();
+})();
+const pickLine = arr => arr[Math.floor(Math.random()*arr.length)];
+function eyes(m, girl){
+  if(m==="happy") return '<path class="ln" d="M22 41q3-4 6 0M36 41q3-4 6 0"/>';
+  if(m==="sad") return '<circle class="ink" cx="25" cy="41" r="2"/><circle class="ink" cx="39" cy="41" r="2"/><path class="ln thin" d="M21 36l6 1.6M43 36l-6 1.6"/>';
+  if(m==="wow") return '<circle class="ink" cx="25" cy="40" r="3"/><circle class="ink" cx="39" cy="40" r="3"/><circle class="wht" cx="26" cy="39" r="1"/><circle class="wht" cx="40" cy="39" r="1"/>';
+  return girl ? '<path class="ln" d="M21.5 39.5h7M35.5 39.5h7"/><circle class="ink" cx="25" cy="41.5" r="1.8"/><circle class="ink" cx="39" cy="41.5" r="1.8"/>'
+              : '<circle class="ink" cx="25" cy="41" r="2.2"/><circle class="ink" cx="39" cy="41" r="2.2"/>';
+}
+function mouth(m, girl){
+  const s = girl ? .7 : 1;
+  const closed = m==="happy" ? `<path class="ln" d="M${32-5*s} 47q${5*s} ${5*s} ${10*s} 0"/>`
+               : m==="sad" ? `<path class="ln" d="M${32-4*s} 50q${4*s} -3 ${8*s} 0"/>`
+               : m==="wow" ? `<ellipse class="ink" cx="32" cy="48.5" rx="${2.6*s}" ry="${3*s}"/>`
+               : `<path class="ln" d="M${32-3*s} 48h${6*s}"/>`;
+  const open = m==="happy" ? `<path class="ink" d="M${32-5*s} 47q${5*s} ${8*s} ${10*s} 0z"/>` : `<ellipse class="ink" cx="32" cy="48.5" rx="${3*s}" ry="${2.6*s}"/>`;
+  return `<g class="m0">${closed}</g><g class="m1">${open}</g>`;
+}
+let GID=0;
+function girlSvg(m){
+  const u = "z"+(++GID);
+  const lid = m==="idle" ? 2.4 : m==="sad" ? 2 : 0;
+  const ey = 50;
+  const eye = (cx, f) => {
+    if(m==="happy") return `<path d="M${cx-6.5} ${ey+1.5} Q${cx} ${ey-6} ${cx+6.5} ${ey+1.5}" fill="none" stroke="#2b1838" stroke-width="2.4" stroke-linecap="round"/>`;
+    const rx = 5.6, ry = m==="wow" ? 7.6 : 7, shape = `M${cx} ${ey-ry} C${cx+rx*1.25} ${ey-ry} ${cx+rx*1.2} ${ey+ry} ${cx} ${ey+ry} C${cx-rx*1.2} ${ey+ry} ${cx-rx*1.25} ${ey-ry} ${cx} ${ey-ry}Z`;
+    const lx = m==="idle" ? f*1.2 : 0;
+    let o = `<clipPath id="${u}c${cx}"><path d="${shape}"/></clipPath><path d="${shape}" fill="#fff"/>
+      <g clip-path="url(#${u}c${cx})">
+        <ellipse cx="${cx+lx}" cy="${ey+1}" rx="${rx-.4}" ry="${ry-.6}" fill="url(#${u}ir)"/>
+        <ellipse cx="${cx+lx}" cy="${ey+1.6}" rx="2.4" ry="3" fill="#1c1d38"/>
+        <path d="M${cx-rx} ${ey-ry+1} h${rx*2} v3 h-${rx*2}z" fill="#2b1838" opacity=".22"/>
+        <ellipse cx="${cx+lx+1.9}" cy="${ey-2.2}" rx="1.9" ry="2.3" fill="#fff"/>
+        <circle cx="${cx+lx-2}" cy="${ey+3.6}" r=".95" fill="#fff" opacity=".85"/>
+        ${lid?`<rect x="${cx-9}" y="${ey-ry-4}" width="18" height="${lid+4}" fill="url(#${u}sk)"/>`:""}
+      </g>
+      <path d="M${cx-rx-1.6} ${ey-ry*.35+lid} Q${cx-1} ${ey-ry-1.6+lid} ${cx+rx+1.6} ${ey-ry*.45+lid}" fill="none" stroke="#2b1838" stroke-width="2" stroke-linecap="round"/>
+      <path d="M${cx+f*(rx+1.4)} ${ey-ry*.4+lid} q${f*2.2} -.6 ${f*3.2} -2.6" fill="none" stroke="#2b1838" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M${cx-rx*.6} ${ey+ry+.6} Q${cx} ${ey+ry+1.6} ${cx+rx*.6} ${ey+ry+.6}" fill="none" stroke="#a5657a" stroke-width=".8" opacity=".6" stroke-linecap="round"/>`;
+    return o;
+  };
+  const brow = m==="sad" ? [`M33 39.5 Q38 37 44 38.2`,`M56 38.2 Q62 37 67 39.5`] : m==="wow" ? [`M33 37 Q38 34 44 35.5`,`M56 35.5 Q62 34 67 37`] : [`M33 38.6 Q38 36.4 44 37.2`,`M56 37.2 Q62 36.4 67 38.6`];
+  const lipC = m==="sad" ? `<path d="M46.5 63.6 Q50 62 53.5 63.6" fill="none" stroke="#b25a6c" stroke-width="1.6" stroke-linecap="round"/>`
+             : m==="happy" ? `<path d="M45.5 61.6 Q50 66.5 54.5 61.6 Q50 62.8 45.5 61.6Z" fill="#c9586d" stroke="#b25a6c" stroke-width="1" stroke-linejoin="round"/>`
+             : m==="wow" ? `<ellipse cx="50" cy="63.2" rx="2" ry="2.5" fill="#8a3448"/>`
+             : `<path d="M46.8 62.6 Q50 63.8 53.4 62.2" fill="none" stroke="#b25a6c" stroke-width="1.5" stroke-linecap="round"/>`;
+  const lipO = `<path d="M46.4 61.8 Q50 60.8 53.6 61.8 Q50 67 46.4 61.8Z" fill="#8a3448"/>`;
+  const blush = (m==="happy"||m==="wow") ? .5 : .28;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+    <linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a6e"/><stop offset=".6" stop-color="#7d55b6"/><stop offset="1" stop-color="#b08ae0"/></linearGradient>
+    <linearGradient id="${u}hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1847"/><stop offset="1" stop-color="#5a3a8a"/></linearGradient>
+    <radialGradient id="${u}sk" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="#fff0e6"/><stop offset="1" stop-color="#f6cdb8"/></radialGradient>
+    <radialGradient id="${u}ir" cx=".5" cy=".7" r=".75"><stop offset="0" stop-color="#9fd0ff"/><stop offset=".55" stop-color="#4f86cf"/><stop offset="1" stop-color="#26437f"/></radialGradient>
+    <linearGradient id="${u}tp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46305a"/><stop offset="1" stop-color="#2a1c38"/></linearGradient></defs>
+    <path d="M17 54C13 24 31 8 50 8s37 16 33 46c-1 9-2 15-4 20q2 5 6 7q-7 1-11-3H26q-4 4-11 3q4-2 6-7c-2-5-3-11-4-20z" fill="url(#${u}hb)"/>
+    <path d="M43.5 64h13v15h-13z" fill="#eebfa6"/><path d="M43.5 66q6.5 5 13 0v4q-6.5 4-13 0z" fill="#d9a088" opacity=".7"/>
+    <path d="M12 100c2-12 13-20 28-21.5h20C75 80 86 88 88 100z" fill="url(#${u}tp)"/>
+    <path d="M41 74.5q9 3.5 18 0v7q-9 3.5-18 0z" fill="#3a2750"/><path d="M41 78q9 3.5 18 0" fill="none" stroke="#22162f" stroke-width=".8" opacity=".6"/>
+    <path d="M27 46c0-15 10-24 23-24s23 9 23 24c0 13-9 25-23 25S27 59 27 46z" fill="url(#${u}sk)"/>
+    <ellipse cx="37.5" cy="58" rx="4.6" ry="2.4" fill="#f58f98" opacity="${blush}"/><ellipse cx="62.5" cy="58" rx="4.6" ry="2.4" fill="#f58f98" opacity="${blush}"/>
+    <path d="${brow[0]}M0 0" fill="none" stroke="#6a4890" stroke-width="1.1" stroke-linecap="round"/><path d="${brow[1]}" fill="none" stroke="#6a4890" stroke-width="1.1" stroke-linecap="round"/>
+    <g class="eye">${eye(39,-1)}</g><g class="eye">${eye(61,1)}</g>
+    <path d="M50.2 57.4l.9 .6" stroke="#d48e7c" stroke-width="1.2" stroke-linecap="round"/>
+    <g class="m0">${lipC}</g><g class="m1">${lipO}</g>
+    <path d="M25 50C22 27 34 13 50 13s28 14 25 37Q72 38 65 33Q65 38 61 41Q58 34 51 32Q48 37 42 39Q41 34 37 33Q31 39 25 50z" fill="url(#${u}h)"/>
+    <path d="M27 40c-4 10-4 22 1 34l5-1c-3-10-3-21-1-30z" fill="url(#${u}h)"/>
+    <path d="M73 40c4 10 4 22-1 34l-5-1c3-10 3-21 1-30z" fill="url(#${u}h)"/>
+    <path d="M36 20q12-6 26-2" fill="none" stroke="#e6d4ff" stroke-width="2.2" opacity=".45" stroke-linecap="round"/>
+    <path d="M50 17q-4 9-8 20M60 19q3 7 4 13M38 22q-3 6-6 14" fill="none" stroke="#3a2156" stroke-width=".7" opacity=".35" stroke-linecap="round"/>
+  </svg>`;
+}
+function chefSvg(m){
+  const u="c"+(++GID), ey=52;
+  const eye=(cx,f)=>{
+    if(m==="happy") return `<path d="M${cx-6} ${ey+2} Q${cx} ${ey-5} ${cx+6} ${ey+2}" fill="none" stroke="#3a1d12" stroke-width="2.6" stroke-linecap="round"/>`;
+    const ry=m==="wow"?6.2:5.4, rx=4.6;
+    return `<ellipse cx="${cx}" cy="${ey}" rx="${rx}" ry="${ry}" fill="#fff"/>
+      <ellipse cx="${cx}" cy="${ey+.8}" rx="${rx-.9}" ry="${ry-1}" fill="url(#${u}ir)"/>
+      <circle cx="${cx}" cy="${ey+1.2}" r="1.9" fill="#2a120a"/>
+      <circle cx="${cx+1.5}" cy="${ey-1.6}" r="1.5" fill="#fff"/>
+      ${m==="sad"?`<path d="M${cx-5.6} ${ey-4.6} Q${cx} ${ey-6.6} ${cx+5.6} ${ey-4.6} L${cx+6} ${ey-8} L${cx-6} ${ey-8}Z" fill="url(#${u}sk)"/>`:""}
+      <path d="M${cx-5} ${ey-3.6} Q${cx} ${ey-6.8} ${cx+5} ${ey-3.6}" fill="none" stroke="#3a1d12" stroke-width="1.8" stroke-linecap="round"/>`;
+  };
+  const brow = m==="sad" ? ["M33 43 L44 40.5","M56 40.5 L67 43"] : m==="wow" ? ["M33 40 Q38.5 36 44 39","M56 39 Q61.5 36 67 40"] : ["M33 42 Q38.5 38.6 44 41","M56 41 Q61.5 38.6 67 42"];
+  const lipC = m==="happy" ? `<path d="M42 61 Q50 70 58 61Z" fill="#7a2418"/><path d="M44.5 61.6 Q50 63 55.5 61.6 L55 63 Q50 64.2 45 63Z" fill="#fff"/><path d="M46 66 Q50 68.2 54 66 Q50 64.6 46 66Z" fill="#e0675a"/>`
+            : m==="sad" ? `<path d="M45 65 Q50 61.4 55 65" fill="none" stroke="#7a2418" stroke-width="2" stroke-linecap="round"/>`
+            : m==="wow" ? `<ellipse cx="50" cy="64" rx="3.2" ry="3.8" fill="#7a2418"/>`
+            : `<path d="M43.5 61.5 Q50 67 56.5 61.5" fill="none" stroke="#7a2418" stroke-width="2.1" stroke-linecap="round"/>`;
+  const lipO = `<path d="M43 61 Q50 71 57 61Z" fill="#7a2418"/><path d="M46 66.4 Q50 68.4 54 66.4 Q50 64.8 46 66.4Z" fill="#e0675a"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+    <radialGradient id="${u}sk" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#ffe0c4"/><stop offset="1" stop-color="#eab08a"/></radialGradient>
+    <linearGradient id="${u}hr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a3a"/><stop offset="1" stop-color="#c8401c"/></linearGradient>
+    <radialGradient id="${u}ir" cx=".5" cy=".7" r=".8"><stop offset="0" stop-color="#ffcf6b"/><stop offset=".6" stop-color="#d8821e"/><stop offset="1" stop-color="#7a3d0c"/></radialGradient>
+    <linearGradient id="${u}hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e2d6"/></linearGradient>
+    <linearGradient id="${u}jk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#e6ddcf"/></linearGradient></defs>
+    <path d="M10 100c2-12 14-20 28-21.5h24C76 80 88 88 90 100z" fill="url(#${u}jk)" stroke="#d6cab8" stroke-width="1"/>
+    <path d="M50 79 L60 100 M50 79 L40 100" stroke="#d6cab8" stroke-width="1"/>
+    <circle cx="56" cy="88" r="1.6" fill="#c9b9a2"/><circle cx="56" cy="95" r="1.6" fill="#c9b9a2"/><circle cx="62" cy="88" r="1.6" fill="#c9b9a2"/><circle cx="62" cy="95" r="1.6" fill="#c9b9a2"/>
+    <path d="M38 76 Q50 84 62 76 L60 82 Q50 89 40 82Z" fill="#d93b2b"/><path d="M47 82 L44 92 L50 88 L56 92 L53 82Z" fill="#c22f21"/>
+    <path d="M44 66h12v13H44z" fill="#e3a47f"/>
+    <ellipse cx="27.5" cy="53" rx="3.6" ry="5" fill="#eab08a"/><ellipse cx="72.5" cy="53" rx="3.6" ry="5" fill="#eab08a"/>
+    <path d="M28 50c0-14 10-22 22-22s22 8 22 22c0 13-9 23-22 23S28 63 28 50z" fill="url(#${u}sk)"/>
+    <path d="M27 50 L26 36 Q30 38 32 34 Q35 38 39 33 Q43 38 47 33 Q50 38 54 33 Q57 38 61 33 Q65 38 68 34 Q70 38 74 36 L73 50 Q71 43 67 40 Q60 42 50 41 Q40 42 33 40 Q29 43 27 50Z" fill="url(#${u}hr)"/>
+    <ellipse cx="36" cy="60" rx="4.4" ry="2.4" fill="#f27a5e" opacity="${m==="sad"?.3:.55}"/><ellipse cx="64" cy="60" rx="4.4" ry="2.4" fill="#f27a5e" opacity="${m==="sad"?.3:.55}"/>
+    <path d="${brow[0]}" fill="none" stroke="#a8351a" stroke-width="2.8" stroke-linecap="round"/><path d="${brow[1]}" fill="none" stroke="#a8351a" stroke-width="2.8" stroke-linecap="round"/>
+    <g class="eye">${eye(39,-1)}</g><g class="eye">${eye(61,1)}</g>
+    <path d="M49 57.5 q1.4 1.4 2.8 0" fill="none" stroke="#c98762" stroke-width="1.3" stroke-linecap="round"/>
+    <g class="m0">${lipC}</g><g class="m1">${lipO}</g>
+    <path d="M26 37 C18 34 18 20 28 20 C28 10 42 6 46 14 C50 6 64 8 64 16 C72 10 84 18 78 28 C82 32 78 38 74 37 Z" fill="url(#${u}hat)" stroke="#cfc3b0" stroke-width="1.2"/>
+    <path d="M25 33 Q50 38 75 33 L75 38 Q50 43 25 38Z" fill="#f3ede3" stroke="#cfc3b0" stroke-width="1"/>
+    <path d="M38 16 Q40 24 39 32 M54 15 Q56 23 55 32" fill="none" stroke="#ddd2c1" stroke-width="1.2" stroke-linecap="round"/>
+    ${m==="sad"?`<path d="M74 42 q3 5 0 7 q-3-2 0-7z" fill="#8ccfff" stroke="#5aa6dd" stroke-width=".8"/>`:""}
+  </svg>`;
+}
+function bunSvg(m){
+  const u="b"+(++GID), ey=60;
+  const eye=(cx)=>{
+    if(m==="happy") return `<path d="M${cx-5} ${ey+1.5} Q${cx} ${ey-4.5} ${cx+5} ${ey+1.5}" fill="none" stroke="#3b2a22" stroke-width="2.6" stroke-linecap="round"/>`;
+    const r = m==="wow" ? 4.8 : 4.2;
+    return `<ellipse cx="${cx}" cy="${ey}" rx="${r*.86}" ry="${r}" fill="#3b2a22"/>
+      <circle cx="${cx+1.3}" cy="${ey-1.6}" r="1.5" fill="#fff"/><circle cx="${cx-1.2}" cy="${ey+1.8}" r=".7" fill="#fff" opacity=".8"/>
+      ${m==="sad"?`<path d="M${cx-4.5} ${ey-7.5+(cx<50?1.2:-1.2)} L${cx+4.5} ${ey-6.5 + (cx<50?-2.4:2.4)}" stroke="#a07a5c" stroke-width="1.6" stroke-linecap="round"/>`:""}`;
+  };
+  const lipC = m==="happy" ? `<path d="M45 67 Q50 74 55 67Z" fill="#a8473e"/><path d="M47.4 70.4 Q50 72 52.6 70.4 Q50 69.4 47.4 70.4Z" fill="#f08a80"/>`
+            : m==="sad" ? `<path d="M46.5 70 Q50 67 53.5 70" fill="none" stroke="#7a4a3a" stroke-width="1.8" stroke-linecap="round"/>`
+            : m==="wow" ? `<ellipse cx="50" cy="69" rx="2.4" ry="3" fill="#a8473e"/>`
+            : `<path d="M46 67.5 Q48 70 50 67.6 Q52 70 54 67.5" fill="none" stroke="#7a4a3a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const lipO = `<path d="M46 67 Q50 75 54 67Z" fill="#a8473e"/>`;
+  const bl = m==="sad" ? .35 : .7;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+    <radialGradient id="${u}d" cx=".42" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#fbf1e1"/><stop offset="1" stop-color="#ead4b4"/></radialGradient>
+    <radialGradient id="${u}bl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff9a8e"/><stop offset="1" stop-color="#ff9a8e" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${u}st" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <g opacity="${m==="sad"?.35:.85}"><path d="M40 24 q-5-6 0-11 q5-5 0-11" fill="none" stroke="#e8ddd0" stroke-width="2.4" stroke-linecap="round"/><path d="M60 24 q5-6 0-11 q-5-5 0-11" fill="none" stroke="#e8ddd0" stroke-width="2.4" stroke-linecap="round"/></g>
+    <ellipse cx="50" cy="92" rx="34" ry="5" fill="#000" opacity=".08"/>
+    <path d="M12 72 C12 46 28 28 50 28 S88 46 88 72 C88 86 72 91 50 91 S12 86 12 72Z" fill="url(#${u}d)" stroke="#d9bf9a" stroke-width="1.4"/>
+    <path d="M50 28 Q47 36 41 39 M50 28 Q46 34 35 35 M50 28 Q54 36 59 39 M50 28 Q54 34 65 35 M50 28 Q50 36 50 40" fill="none" stroke="#d9bf9a" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M46 26 Q50 22 54 26 Q50 31 46 26Z" fill="#f4e5cd" stroke="#d9bf9a" stroke-width="1.2"/>
+    <path d="M24 52 Q30 42 40 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+    <ellipse cx="32" cy="68" rx="7" ry="4.5" fill="url(#${u}bl)" opacity="${bl}"/><ellipse cx="68" cy="68" rx="7" ry="4.5" fill="url(#${u}bl)" opacity="${bl}"/>
+    <g class="eye">${eye(39)}</g><g class="eye">${eye(61)}</g>
+    <g class="m0">${lipC}</g><g class="m1">${lipO}</g>
+    ${m==="happy"||m==="wow"?`<path d="M14 66 q-6-4-4-10 M86 66 q6-4 4-10" fill="none" stroke="#d9bf9a" stroke-width="2.4" stroke-linecap="round"/><path d="M82 40 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4-3 -3-1.4 3-1.4z" fill="#ffc94a"/>`:`<path d="M14 74 q-5 2-5 7 M86 74 q5 2 5 7" fill="none" stroke="#d9bf9a" stroke-width="2.4" stroke-linecap="round"/>`}
+    ${m==="sad"?`<path d="M72 52 q3 5 0 7 q-3-2 0-7z" fill="#8ccfff" stroke="#5aa6dd" stroke-width=".8"/>`:""}
+  </svg>`;
+}
+
+
+const BASE={shy:"idle",proud:"happy",worry:"sad",think:"idle",angry:"sad"};
+const POS={girl:{c:[[37.5,58],[62.5,58]],t:[78,30],f:[50,30]},chef:{c:[[36,60],[64,60]],t:[80,34],f:[50,30]},bun:{c:[[32,68],[68,68]],t:[80,42],f:[50,40]}};
+function drop(x,y){return '<path d="M'+x+' '+y+' q4 6 0 9 q-4-3 0-9z" fill="#8ccfff" stroke="#5aa6dd" stroke-width=".8"/>'}
+function spark(x,y,s){const a=s*.3;return '<path d="M'+x+' '+(y-s)+' L'+(x+a)+' '+(y-a)+' L'+(x+s)+' '+y+' L'+(x+a)+' '+(y+a)+' L'+x+' '+(y+s)+' L'+(x-a)+' '+(y+a)+' L'+(x-s)+' '+y+' L'+(x-a)+' '+(y-a)+'Z" fill="#ffc94a"/>'}
+function over(w,m){const p=POS[w];let s='';
+ if(m==="shy"){for(const [x,y] of p.c){s+='<ellipse cx="'+x+'" cy="'+y+'" rx="6" ry="3.4" fill="#ff5f7a" opacity=".6"/>';for(let i=-1;i<=1;i++)s+='<path d="M'+(x+i*3)+' '+(y-1.6)+' l-1.4 3.2" stroke="#e03c5a" stroke-width=".9" stroke-linecap="round"/>'}s+=drop(p.t[0],p.t[1]);}
+ if(m==="proud"){s+=spark(p.t[0]-2,p.t[1]-8,6)+spark(20,p.t[1]+6,4);}
+ if(m==="worry"){s+=drop(p.t[0]-4,p.t[1]-2)+'<text x="'+(p.f[0]+14)+'" y="'+(p.f[1]-10)+'" font-size="9" fill="#8a7a6a" font-family="sans-serif">…</text>';}
+ if(m==="think"){s+='<circle cx="74" cy="'+(p.f[1]-2)+'" r="1.6" fill="#b9ad9d"/><circle cx="80" cy="'+(p.f[1]-9)+'" r="2.6" fill="#b9ad9d"/><ellipse cx="86" cy="'+(p.f[1]-19)+'" rx="8" ry="6" fill="#fff" stroke="#b9ad9d"/><text x="82.4" y="'+(p.f[1]-16)+'" font-size="9" fill="#7a6a5a" font-family="sans-serif" font-weight="700">?</text>';}
+ if(m==="angry"){s+='<g stroke="#e03c2c" stroke-width="2" stroke-linecap="round" fill="none"><path d="M70 '+(p.f[1]-12)+' q4 0 4 4 M70 '+(p.f[1]-12)+' q0 4 4 4"/><path d="M76 '+(p.f[1]-12)+' q-4 0 -4 4"/></g>';for(const [x,y] of p.c)s+='<ellipse cx="'+x+'" cy="'+y+'" rx="5" ry="2.6" fill="#ff5f7a" opacity=".5"/>';}
+ return s}
+
+function avatar(b, m){
+  const F = {girl:girlSvg, chef:chefSvg, bun:bunSvg}[b] || girlSvg, base = BASE[m] || m;
+  let sv = F(base); if(BASE[m]) sv = sv.replace("</svg>", over(b,m)+"</svg>"); return sv;
+}
+function blip(b){
+  if(!S.set.sound) return;
+  try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); }catch(e){ return; }
+  if(b==="chef") tone(560+Math.random()*180,0,.045,"square",.03);
+  else if(b==="bun") tone(820+Math.random()*240,0,.05,"sine",.09);
+  else tone(320+Math.random()*60,0,.07,"triangle",.11);
+}
+function talkBox(b, m){
+  const box = el("div","talk"); box.dataset.b = b;
+  const av = el("div","av"); av.innerHTML = avatar(b,m); box.appendChild(av);
+  const bub = el("div","bubble"); const who = el("div","who"); who.append(BUDDY[b].name); who.appendChild(el("span",null,BUDDY[b].tag)); bub.appendChild(who);
+  const sayEl = el("div","say"); sayEl.appendChild(el("span","full")); sayEl.appendChild(el("span","typed")); bub.appendChild(sayEl);
+  box.appendChild(bub); return box;
+}
+let sayTok = 0, thinkT = 0;
+function say(box, text, b, animate){
+  const tok = ++sayTok, full = box.querySelector(".full"), typed = box.querySelector(".typed"), av = box.querySelector(".av");
+  full.textContent = text;
+  const end = ()=>{ typed.textContent = text; av.classList.remove("talking","open"); };
+  if(!animate || RM){ return end(); }
+  const P = BUDDY[b]; let i = 0; av.classList.add("talking");
+  box.onclick = ()=>{ sayTok++; end(); };
+  (function step(){
+    if(tok!==sayTok) return;
+    if(i>=text.length) return end();
+    const ch = text[i++]; typed.textContent = text.slice(0,i);
+    if(!/[\s，。！？、…：；,.!?～~]/.test(ch) && i%P.every===0){ blip(b); av.classList.toggle("open"); }
+    setTimeout(step, /[，。！？…]/.test(ch) ? P.speed*5 : (ch==="\n" ? P.speed*8 : P.speed));
+  })();
+}
+const BUDDY_OPTS = [{id:"girl",name:"小篆 · 冷淡"},{id:"chef",name:"阿火 · 热情"},{id:"bun",name:"团团 · 开朗"},{id:"none",name:"不要陪练"}];
+
+// ---------- 顶部 ----------
+function header(){
+  const w = S.wrong.length, seenN = Object.keys(S.seen).length;
+  const acc = S.total ? Math.round(S.correct/S.total*100) : 0;
+  $("#bankInfo").textContent = `题库 ${BANK.length} 题 · 已做 ${seenN} · 正确率 ${S.total?acc+"%":"—"}`;
+  $("#btnNew").textContent = nLabel();
+  $("#btnWrong").textContent = w ? `错题重刷(${w})` : "错题重刷";
+  $("#btnWrong").disabled = !w;
+  $("#btnStats").classList.toggle("primary", view==="stats"); $("#btnNew").classList.toggle("primary", view==="quiz");
+  $("#btnMore").classList.toggle("primary", view==="more"||view==="search"||view==="study");
+  const ex = R() && R().mode==="exam" && !R().submitted;
+  $("#combo").style.display = (view==="quiz" && !ex) ? "" : "none";
+  drawDaily(); showCombo(false);
+}
+function render(){
+  document.body.dataset.v = view;
+  if(view==="quiz" && !R()) view = "home", document.body.dataset.v = view;
+  header(); ensureExamTimer(); clearTimeout(thinkT);
+  if(view!=="quiz") sheetHide();
+  if(view==="home") return renderHome();
+  if(view==="stats") return renderStats();
+  if(view==="more") return renderMore();
+  if(view==="search") return renderSearch();
+  if(view==="study") return renderStudy();
+  if(R().mode==="exam" && !R().submitted){ if(leftMs(R())<=0){ submitExam(true); return; } return renderExam(); }
+  const set = cur(), r = R(), ans = r.answers;
+  const done = ans.filter(a=>a!=null).length;
+  const ok = ans.filter((a,i)=>a!=null && a===set[i].a).length;
+  updateProg();
+  if(r.idx >= set.length){ sheetHide(); return renderResult(); }
+  const pos=$("#pos"); pos.innerHTML=""; const qn=el("span","qno"); if(r.mode&&r.mode!=="all") qn.appendChild(el("em",null,({wrong:"错题",tough:"顽固",fav:"收藏",exam:"考试"})[r.mode]||""));
+  qn.append(String(r.idx+1).padStart(2,"0")); qn.appendChild(el("small",null,"/ "+set.length)); pos.appendChild(qn);
+  const q = set[r.idx], picked = ans[r.idx];
+  const opts = q.t==="tf" ? ["√ 正确","× 错误"] : q.o, keys = q.t==="tf" ? ["√","×"] : L;
+  const st = $("#stage"); st.innerHTML = "";
+  const card = el("div","card");
+  const st2 = S.seen[q.n];
+  const B = S.set.buddy, P = BUDDY[B];
+  const tg0 = el("div","tag hasfav",`${q.t==="tf"?"判断题":"单项选择题"} · 原卷第 ${q.n} 题${st2?` · 以前做过 ${st2.r+st2.w} 次，错 ${st2.w} 次`:""}`); tg0.appendChild(favBtn(q.n)); card.appendChild(tg0);
+  card.appendChild(el("p","q",q.s));
+  const box = el("div","opts");
+  opts.forEach((o,i)=>{
+    const k = keys[i], b = el("button","opt"); b.type="button"; b.id=`opt-${i}`;
+    if(q.t!=="tf") b.appendChild(el("b",null,k));
+    b.appendChild(el("span",null,o)); const mk = el("span","mk"); b.appendChild(mk);
+    if(picked!=null){
+      b.disabled = true;
+      if(k===q.a){ b.classList.add("right"); if(k===picked) b.appendChild(el("span","seal","对")); else mk.textContent="正确答案"; }
+      else if(k===picked){ b.classList.add("wrong"); b.appendChild(el("span","seal","错")); }
+      else b.classList.add("dim");
+    }
+    b.onclick = ()=>pick(k);
+    box.appendChild(b);
+  });
+  card.appendChild(box);
+  const mo = motion;
+  st.appendChild(card); enter(card);
+  if(picked!=null){ showFeedback(q,picked,false); }
+  else {
+    sheetHide();
+    if(mo==="next"||mo==="view") window.scrollTo(0,0);
+    if(P){ const idx0=r.idx; thinkT=setTimeout(()=>{ if(view!=="quiz"||!R()||R().idx!==idx0||R().answers[idx0]!=null) return;
+      const tb=talkBox(B,"think"), inn=el("div","fbin"); inn.appendChild(tb); sheetShow([inn],true,()=>say(tb, pickLine(P.think), B, false)); }, 10000); }
+  }
+}
+function updateProg(){
+  const set=cur(), ans=R().answers, done=ans.filter(a=>a!=null).length, ok=ans.filter((a,i)=>a!=null && a===set[i].a).length;
+  $("#prog").style.width=(done/set.length*100)+"%"; $("#tally").textContent=`答对 ${ok}/${done}`;
+}
+function feedbackFor(q,picked){
+  const r=R(), B=S.set.buddy, P=BUDDY[B]; if(!P) return null;
+  const isRight = picked===q.a, ms = isRight && S.combo>=5 && S.combo%5===0;
+  r.lines = r.lines || [];
+  if(!r.lines[r.idx] || r.lines[r.idx].b!==B){
+    let m, pool;
+    if(isRight){
+      if(S.combo===10){ m="shy"; pool=P.shy; }
+      else if(ms){ m="wow"; pool=P.combo; }
+      else if(S.combo===3){ m="proud"; pool=P.proud; }
+      else { m="happy"; pool=P.right; }
+    } else {
+      const sn = S.seen[q.n];
+      if(sn && sn.w>=2){ m="angry"; pool=P.angry; }
+      else if((S.lose||0)>=2){ m="worry"; pool=P.worry; }
+      else { m="sad"; pool=P.wrong; }
+    }
+    r.lines[r.idx] = { b:B, m, t: pickLine(pool).replace("{n}",S.combo) };
+  }
+  return { m:r.lines[r.idx].m||"happy", text: r.lines[r.idx].t + (isRight ? "" : ` 正确答案是 ${q.a}。`) + "\n" + P.memo + q.m };
+}
+function showFeedback(q,picked,anim){
+  const r=R(), set=cur(), B=S.set.buddy, P=BUDDY[B], fb=feedbackFor(q,picked);
+  const inn=el("div","fbin"); let tb=null;
+  if(P){ tb=talkBox(B, fb.m); inn.appendChild(tb); }
+  else { const n=el("div","note"); n.appendChild(el("strong",null,picked===q.a?"记一记":"正确答案 "+q.a)); n.append(q.m); inn.appendChild(n); }
+  const nx = el("button","primary", r.idx===set.length-1 ? "看成绩" : "下一题");
+  nx.type="button"; nx.id="btnNext"; nx.onclick = ()=>{ sfx("swish"); sheetHide(); leave(()=>{ r.idx++; save(); motion = r.idx>=cur().length ? "view" : "next"; render(); }); };
+  sheetShow([inn,nx], anim, ()=>{ if(tb) say(tb, fb.text, B, anim); fixScroll(); });
+}
+function addSeal(b,t){ const sl=el("span","seal",t); b.appendChild(sl);
+  if(canAnim(sl)) sl.animate([{opacity:0,transform:"rotate(-28deg) scale(2.4)"},{opacity:.95,transform:"rotate(-12deg) scale(.92)",offset:.7},{opacity:.88,transform:"rotate(-12deg) scale(1)"}],{duration:380,easing:"cubic-bezier(.3,0,.2,1)"}); }
+// 点选后只改这一道题的样式，不重画整张卡片，动画不会被打断
+function paintPicked(q,k){
+  const keys=q.t==="tf"?["√","×"]:L;
+  keys.forEach((key,i)=>{ const b=document.getElementById("opt-"+i); if(!b) return; b.disabled=true; const mk=b.querySelector(".mk");
+    if(key===q.a){ b.classList.add("right"); if(key===k) addSeal(b,"对"); else { mk.textContent="正确答案"; if(canAnim(mk)) mk.animate([{opacity:0},{opacity:1}],{duration:260}); } }
+    else if(key===k){ b.classList.add("wrong"); addSeal(b,"错"); }
+    else b.classList.add("dim"); });
+}
+function pick(k){
+  const r = R(), q = cur()[r.idx]; if(r.answers[r.idx]!=null) return;
+  r.answers[r.idx] = k;
+  const keys = q.t==="tf" ? ["√","×"] : L, bi = keys.indexOf(k);
+  const btn = document.getElementById(`opt-${bi}`), rect = btn && btn.getBoundingClientRect();
+  const right = k===q.a, s = S.seen[q.n] || (S.seen[q.n]={r:0,w:0});
+  S.total++; if(right){ S.correct++; s.r++; } else s.w++;
+  if(!right){ if(!S.wrong.includes(q.n)) S.wrong.push(q.n); }
+  else if(r.mode==="wrong"){ S.wrong = S.wrong.filter(x=>x!==q.n); }
+  addDaily(1);
+  const prevC = S.combo;
+  S.combo = right ? S.combo+1 : 0; S.lose = right ? 0 : (S.lose||0)+1;
+  clearTimeout(thinkT); save(); header(); updateProg(); paintPicked(q,k); showFeedback(q,k,true);
+  const milestone = right && S.combo>=5 && S.combo%5===0;
+  if(right){ burstRight(rect, milestone); sfx(milestone?"combo":"right"); }
+  else { sfx("wrong"); const nb=document.getElementById(`opt-${bi}`); if(nb) nb.classList.add("shake"); }
+  showCombo(right ? (fStage(S.combo)>fStage(prevC) ? "level" : "up") : (prevC>0 ? "lost" : null));
+  kick();
+}
+function renderResult(){
+  sheetHide(); const set = cur(), ans = R().answers;
+  $("#pos").innerHTML = '<span class="qno word">本轮结束</span>';
+  const ok = ans.filter((a,i)=>a===set[i].a).length;
+  if(!R().celebrated){ R().celebrated = true; save(); sfx("finish"); }
+  const st = $("#stage"); st.innerHTML = "";
+  const card = el("div","card");
+  card.appendChild(el("div","tag","本轮成绩"));
+  const pct = ok/set.length, bgrade = pct>=.9?"优":pct>=.75?"良":pct>=.6?"及格":"再练", EX = R().mode==="exam";
+  const grade = EX ? (pct>=.6?"合格":"未过") : bgrade;
+  if(EX) card.firstChild.textContent = "模拟考试成绩";
+  const big = el("div","bigseal"+(grade.length>1?" small":""), grade); card.appendChild(big);
+  if(canAnim(big)) big.animate([{opacity:0,transform:"rotate(-30deg) scale(2.6)"},{opacity:0,transform:"rotate(-30deg) scale(2.6)",offset:.35},{opacity:.95,transform:"rotate(-10deg) scale(.9)",offset:.8},{opacity:.9,transform:"rotate(-10deg) scale(1)"}],{duration:1100,easing:"cubic-bezier(.3,0,.2,1)"});
+  const sc = el("div","score"); const num = el("span",null,"0"); sc.appendChild(num); sc.appendChild(el("small",null,` 分　答对 ${ok}/${set.length}`)); card.appendChild(sc);
+  setTimeout(()=>countUp(num, Math.round(ok/set.length*100), ""), 120);
+  if(EX){ const un=ans.filter(a=>a==null).length; card.appendChild(el("div","sub",`用时 ${fmt(R().secs*1000)}${R().auto?"（时间到，自动交卷）":""}　及格线 60 分${un?`　未作答 ${un} 题`:""}`)); }
+  if(BUDDY[S.set.buddy]){ const P=BUDDY[S.set.buddy]; R().fline = R().fline || pickLine(P["f"+bgrade]);
+    const box = talkBox(S.set.buddy, bgrade==="再练"?"worry":bgrade==="及格"?"idle":bgrade==="优"?"shy":"happy"); card.appendChild(box);
+    const first = !R().ftalked; R().ftalked = true; save(); setTimeout(()=>say(box, R().fline, S.set.buddy, first), first?900:0); }
+  const bar = el("div","bar");
+  const again = el("button","primary",EX?"再考一次":S.set.n?`再抽${S.set.n}题`:"再做全部"); again.type="button"; again.id="btnAgain"; again.onclick=()=>{ EX ? startExam(R().exam.n,R().exam.min) : (sfx("swish"), start(BANK,"all")); }; bar.appendChild(again);
+  if(S.wrong.length){ const wb = el("button",null,`错题重刷（${S.wrong.length}）`); wb.type="button"; wb.onclick=()=>{ sfx("swish"); startWrong(); }; bar.appendChild(wb); }
+  const hm=el("button",null,"回首页"); hm.type="button"; hm.onclick=()=>{ sfx("page"); go("home"); }; bar.appendChild(hm);
+  card.appendChild(bar);
+  card.appendChild(el("div","tag","本轮错题"));
+  const list = el("div","list");
+  const wrong = set.map((q,i)=>({q,a:ans[i]})).filter(x=>x.a!==x.q.a);
+  if(!wrong.length) list.appendChild(el("div","empty","全部答对，一道没错。"));
+  wrong.forEach(({q,a})=>list.appendChild(wrongItem(q,a)));
+  card.appendChild(list); st.appendChild(card); enter(card);
+  [...list.children].forEach((it,i)=>{ if(canAnim(it)) it.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:320,delay:250+i*60,easing:EASE_OUT,fill:"backwards"}); });
+}
+const optText = (q,k) => q.t==="tf" ? k : `${k}、${q.o[L.indexOf(k)]}`;
+function wrongItem(q,a){
+  const d = el("div","item");
+  d.appendChild(el("div",null,`${q.n}. ${q.s}`));
+  const line = el("div"); 
+  if(a===undefined) line.append("未作答，");
+  if(a!=null){ line.append("你选 "); line.appendChild(el("span","yours",optText(q,a))); line.append("，"); }
+  line.append("正确 "); line.appendChild(el("span","ans",optText(q,q.a))); d.appendChild(line);
+  d.appendChild(el("div","sub",q.m));
+  return d;
+}
+
+// ---------- 统计 / 导出 ----------
+function renderStats(){
+  $("#pos").innerHTML = '<span class="qno word">统计与错题本</span>'; $("#tally").textContent = "";
+  $("#prog").style.width = (Object.keys(S.seen).length/BANK.length*100)+"%";
+  const st = $("#stage"); st.innerHTML = "";
+  const card = el("div","card");
+  const seenN = Object.keys(S.seen).length, acc = S.total ? Math.round(S.correct/S.total*100) : 0;
+  const mcSeen = BANK.filter(q=>q.t==="mc"&&S.seen[q.n]).length, tfSeen = BANK.filter(q=>q.t==="tf"&&S.seen[q.n]).length;
+  const grid = el("div","stats");
+  [["累计答题", S.total+" 次"],["累计正确率", S.total?acc+"%":"—"],["题库进度", `${seenN}/${BANK.length}`],["错题本", S.wrong.length+" 题"],["今日进度", `${S.daily.days[todayKey()]||0}/${S.daily.goal}`],["连续达标", streakDays()+" 天"]]
+    .forEach(([k,v])=>{ const c = el("div","stat"); const vn = el("div","v",v); c.appendChild(vn); c.appendChild(el("div","k",k)); grid.appendChild(c);
+      const m = /^(\d+)(.*)$/.exec(v); if(m && motion==="view") countUp(vn, +m[1], m[2]); });
+  card.appendChild(grid);
+  card.appendChild(el("div","sub",`选择题做过 ${mcSeen}/${BANK.filter(q=>q.t==="mc").length}，判断题做过 ${tfSeen}/${BANK.filter(q=>q.t==="tf").length}。进度条显示题库覆盖率。`));
+  const bar = el("div","bar");
+  const back = el("button","primary","返回首页"); back.type="button"; back.onclick=()=>{ sfx("page"); go("home"); }; bar.appendChild(back);
+  const ex = el("button",null,"导出错题"); ex.type="button"; ex.id="btnExport"; ex.disabled=!S.wrong.length; ex.onclick=()=>{ sfx("page"); exportText = buildExport(); renderStats(); const b=document.querySelector(".export"); if(canAnim(b)) b.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:300,easing:EASE_OUT}); }; bar.appendChild(ex);
+  const clr = el("button","ghost","清空记录"); clr.type="button"; clr.onclick=()=>{ sfx("tap"); askClear(card); }; bar.appendChild(clr);
+  card.appendChild(bar);
+  if(exportText){
+    const box = el("div","export");
+    const ta = el("textarea"); ta.id="exportBox"; ta.readOnly = true; ta.value = exportText; box.appendChild(ta);
+    const b2 = el("div","bar");
+    const cp = el("button","primary","复制全部"); cp.type="button";
+    cp.onclick = ()=>{ sfx("tap"); const done=()=>{cp.textContent="已复制";}; 
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(exportText).then(done,()=>{ta.select();cp.textContent="已选中，请长按复制";});
+      else { ta.select(); cp.textContent="已选中，请长按复制"; } };
+    const dl = el("button",null,"下载为 txt 文件"); dl.type="button";
+    dl.onclick = ()=>{ try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+exportText],{type:"text/plain;charset=utf-8"})); a.download="烹调师错题本.txt"; document.body.appendChild(a); a.click(); a.remove(); dl.textContent="已开始下载"; }catch(e){ dl.textContent="下载不了，请用复制"; } };
+    b2.appendChild(cp); b2.appendChild(dl); box.appendChild(b2);
+    box.appendChild(el("div","sub","在浏览器里直接打开本文件时可以下载；在 Claude 里打开时下载按钮可能没反应，请用复制。"));
+    card.appendChild(box);
+  }
+  if(S.exams.length){ card.appendChild(el("div","tag",`模拟考试记录　最高 ${Math.max(...S.exams.map(e=>e.score))} 分`));
+    const el2=el("div","list"); S.exams.slice(-5).reverse().forEach(e=>el2.appendChild(el("div","item",`${e.d}　${e.score} 分（${e.ok}/${e.n}）　用时 ${fmt(e.secs*1000)}`))); card.appendChild(el2); }
+  card.appendChild(el("div","tag","错题本（做错就记，错题重刷时答对自动移出）"));
+  const list = el("div","list");
+  if(!S.wrong.length) list.appendChild(el("div","empty","错题本是空的。"));
+  S.wrong.slice().sort((a,b)=>a-b).forEach(n=>{ const q=BY[n]; const it = wrongItem(q,null); const s=S.seen[n]; if(s) it.appendChild(el("div","sub",`做过 ${s.r+s.w} 次，错 ${s.w} 次`)); list.appendChild(it); });
+  card.appendChild(list);
+  st.appendChild(card); enter(card);
+}
+function buildExport(){
+  const d = new Date(), lines = [`烹调师错题本（${S.wrong.length} 题）  导出时间：${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`, ""];
+  S.wrong.slice().sort((a,b)=>a-b).forEach((n,i)=>{
+    const q = BY[n];
+    lines.push(`${i+1}. 【${q.t==="tf"?"判断":"选择"}·原卷第${q.n}题】${q.s}`);
+    if(q.t!=="tf") lines.push("   " + q.o.map((o,j)=>`${L[j]}、${o}`).join("   "));
+    lines.push(`   正确答案：${q.a}`, `   记忆：${q.m}`, "");
+  });
+  return lines.join("\n");
+}
+function askClear(card){
+  if(card.querySelector(".confirm")) return;
+  const c = el("div","confirm"); c.appendChild(el("span",null,"清空后统计、错题本和当前进度都会删除，确定吗？"));
+  const y = el("button","primary","确定清空"); y.type="button";
+  y.onclick = ()=>{ S = { total:0, correct:0, seen:{}, wrong:[], round:null, set:S.set, combo:0, fav:S.fav, daily:S.daily, exams:[] }; try{localStorage.removeItem("wrongBook");}catch(e){} save(); exportText=""; S.round=null; view="home"; motion="view"; render(); };
+  const n = el("button",null,"取消"); n.type="button"; n.onclick=()=>c.remove();
+  c.appendChild(y); c.appendChild(n); card.insertBefore(c, card.children[3]);
+}
+function startWrong(){ start(BANK.filter(q=>S.wrong.includes(q.n)),"wrong"); }
+$("#btnNew").onclick = ()=>{ sfx("swish"); start(BANK,"all"); };
+$("#btnWrong").onclick = ()=>{ sfx("swish"); startWrong(); };
+$("#btnStats").onclick = ()=>nav("stats");
+$("#btnMore").onclick = ()=>nav("more");
+$("#btnBack").onclick = ()=>{ sfx("page"); go("home"); };
+applySkin(); syncToggles(); buildCounts(); kick();
+// 启动：先进首页，有没做完的一轮可以点「继续答题」
+if(S.round && !(S.round.ids && S.round.ids.every(n=>BY[n]))) S.round=null;
+start.first=false; { const nj=$("#nojs"); if(nj) nj.remove(); }
+view="home"; motion=null; render();
+</script>
+
+</body></html>
