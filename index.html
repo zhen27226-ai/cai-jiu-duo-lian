@@ -1577,8 +1577,8 @@ function renderStats(){
       else { ta.select(); cp.textContent="已选中，请长按复制"; } };
     const dl = el("button",null,"下载为 txt 文件"); dl.type="button";
     dl.onclick = ()=>{ try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+exportText],{type:"text/plain;charset=utf-8"})); a.download="烹调师错题本.txt"; document.body.appendChild(a); a.click(); a.remove(); dl.textContent="已开始下载"; }catch(e){ dl.textContent="下载不了，请用复制"; } };
-    b2.appendChild(cp); b2.appendChild(dl); box.appendChild(b2);
-    box.appendChild(el("div","sub","在浏览器里直接打开本文件时可以下载；在 Claude 里打开时下载按钮可能没反应，请用复制。"));
+    b2.appendChild(cp); if(!isApp()) b2.appendChild(dl); box.appendChild(b2);
+    box.appendChild(el("div","sub",isApp()?"点「复制全部」，再粘贴到微信或备忘录里保存。":"在浏览器里直接打开本文件时可以下载；在 Claude 里打开时下载按钮可能没反应，请用复制。"));
     card.appendChild(box);
   }
   if(S.exams.length){ card.appendChild(el("div","tag",`模拟考试记录　最高 ${Math.max(...S.exams.map(e=>e.score))} 分`));
@@ -1590,6 +1590,16 @@ function renderStats(){
   card.appendChild(list);
   st.appendChild(card); enter(card);
 }
+function isApp(){ const C=window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); }
+// 安卓返回键：先关弹窗，再关题数面板，再回首页，在首页才退出
+function onBack(){
+  const App=window.Capacitor.Plugins.App;
+  if(!$("#modal").hidden) $("#mno").click();
+  else if(drawerOpen) closeDrawer();
+  else if(view!=="home") go("home");
+  else App.exitApp();
+}
+if(isApp() && window.Capacitor.Plugins.App) window.Capacitor.Plugins.App.addListener("backButton", onBack);
 function buildExport(){
   const d = new Date(), lines = [`烹调师错题本（${S.wrong.length} 题）  导出时间：${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`, ""];
   S.wrong.slice().sort((a,b)=>a-b).forEach((n,i)=>{
