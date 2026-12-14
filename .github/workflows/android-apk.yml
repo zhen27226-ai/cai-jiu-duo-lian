@@ -87,8 +87,39 @@ jobs:
       - name: 设置版本号
         run: |
           G=android/app/build.gradle
-          sed -i 's/versionCode 1$/versionCode 3/; s/versionName "1.0"/versionName "2.1"/' $G
-          grep -q 'versionName "2.1"' $G
+          sed -i 's/versionCode 1$/versionCode 4/; s/versionName "1.0"/versionName "2.2"/' $G
+          grep -q 'versionName "2.2"' $G
+
+      - name: 请求最高屏幕刷新率
+        run: |
+          cat > android/app/src/main/java/com/caijiuduolian/app/MainActivity.java <<'EOF'
+          package com.caijiuduolian.app;
+
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.view.Display;
+          import android.view.WindowManager;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  if (Build.VERSION.SDK_INT < 23) return;
+                  Display display = getWindowManager().getDefaultDisplay();
+                  Display.Mode now = display.getMode();
+                  Display.Mode best = now;
+                  for (Display.Mode m : display.getSupportedModes()) {
+                      if (m.getPhysicalWidth() == now.getPhysicalWidth()
+                              && m.getPhysicalHeight() == now.getPhysicalHeight()
+                              && m.getRefreshRate() > best.getRefreshRate()) best = m;
+                  }
+                  WindowManager.LayoutParams params = getWindow().getAttributes();
+                  params.preferredDisplayModeId = best.getModeId();
+                  getWindow().setAttributes(params);
+              }
+          }
+          EOF
 
       - name: 编译 APK
         run: |
