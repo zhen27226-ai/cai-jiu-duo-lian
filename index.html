@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>烹调师刷题本</title>
+<title>菜就多练</title>
 <meta name="claude:search" content="中式烹调师理论考试刷题工具。每次从169道题库里随机抽20道选择题和判断题，点选后即时判分并显示记忆口诀，自动记录错题本，统计进度和正确率，可以错题重刷、导出错题，进度保存在本机。宣纸试卷风格，打开时有盖印的进入动画，答对答错会盖朱砂印章，带音效，有三个可选的陪练小人（冷淡少女、热情小厨师、开朗小包子）用哔哔声说话讲口诀。界面像带红笔批改的试卷，适合手机上练习。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -586,15 +586,15 @@ body[data-v="home"] .back{display:none}
 @media (prefers-reduced-motion:reduce){.progress i{transition:none}.opt.shake{animation:none}.flame,.flame *{animation:none!important}#toast,.mbox{transition:none;animation:none}}
 </style>
 <script>try{var _s=JSON.parse(localStorage.getItem("cookQuizV2")||"null");if(_s&&_s.set&&_s.set.skin&&_s.set.skin!=="paper")document.documentElement.dataset.skin=_s.set.skin;}catch(e){}</script>
-<div id="splash" aria-hidden="true"><div class="sp-seal">刷题<br>本</div><div class="sp-title">烹调师刷题本</div><div class="sp-sub">中式烹调师理论 · 宣纸朱印</div></div>
+<div id="splash" aria-hidden="true"><div class="sp-seal">多练</div><div class="sp-title">菜就多练</div><div class="sp-sub">中式烹调师理论 · 宣纸朱印</div></div>
 <canvas id="fx"></canvas>
 <div class="wrap">
   <header>
     <div class="top">
       <div class="brand">
-        <div class="logo" aria-hidden="true">刷题<br>本</div>
+        <div class="logo" aria-hidden="true">多练</div>
         <div>
-          <h1>烹调师刷题本</h1>
+          <h1>菜就多练</h1>
           <div class="sub" id="bankInfo"></div>
         </div>
       </div>
@@ -845,7 +845,7 @@ function readBackup(txt){
   if(!m) throw new Error("没找到备份码。请把以 COOKQ1. 开头的整段文字粘贴进来。");
   if(bkHash(m[1])!==m[2]) throw new Error("备份码不完整，可能复制时少了一段，请重新复制整段。");
   let o; try{ o=JSON.parse(b64d(m[1])); }catch(e){ throw new Error("备份码读不出来，请重新复制整段。"); }
-  if(!o||typeof o!=="object"||o.v!==1||typeof o.seen!=="object") throw new Error("这不是本刷题本的备份码。");
+  if(!o||typeof o!=="object"||o.v!==1||typeof o.seen!=="object") throw new Error("这不是菜就多练的备份码。");
   return o;
 }
 const dstr=t=>{ const d=new Date(t); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
@@ -1601,7 +1601,7 @@ function onBack(){
 }
 if(isApp() && window.Capacitor.Plugins.App) window.Capacitor.Plugins.App.addListener("backButton", onBack);
 function buildExport(){
-  const d = new Date(), lines = [`烹调师错题本（${S.wrong.length} 题）  导出时间：${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`, ""];
+  const d = new Date(), lines = [`菜就多练 · 错题本（${S.wrong.length} 题）  导出时间：${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`, ""];
   S.wrong.slice().sort((a,b)=>a-b).forEach((n,i)=>{
     const q = BY[n];
     lines.push(`${i+1}. 【${q.t==="tf"?"判断":"选择"}·原卷第${q.n}题】${q.s}`);
