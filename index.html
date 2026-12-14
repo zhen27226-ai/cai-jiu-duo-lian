@@ -375,6 +375,7 @@ button:disabled{opacity:.4;cursor:default}
 #cntBtn[aria-expanded="true"] svg{transform:rotate(90deg)}
 .drawer{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(300px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--line);
   border-radius:14px;box-shadow:0 24px 48px -16px rgba(40,30,10,.35);overflow:hidden}
+.drawer{transform-origin:top right;will-change:transform,opacity}
 .drawer .in{padding:14px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .drawer .cap{grid-column:span 5;font-size:.75rem;color:var(--muted);letter-spacing:.1em;margin-top:4px}
 .drawer .row{grid-column:span 5;display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--line)}
@@ -1078,15 +1079,17 @@ function buildCounts(){
   d.appendChild(inn); syncCount();
 }
 let drawerOpen=false;
+// 面板只做位移缩放和淡入淡出（不改高度、不逐个弹按钮），由显卡合成，不掉帧
+const DRAWER_SHUT={opacity:0,transform:"translateY(-8px) scale(.96)"}, DRAWER_OPEN={opacity:1,transform:"none"};
+let drawerAnim=null;
 function openDrawer(){
-  buildCounts(); const d=$("#drawer"); d.hidden=false; drawerOpen=true; $("#cntBtn").setAttribute("aria-expanded","true"); sfx("tap");
-  if(canAnim(d)){ const h=d.scrollHeight;
-    d.animate([{maxHeight:"0px",opacity:.4},{maxHeight:h+"px",opacity:1}],{duration:320,easing:EASE_OUT});
-    [...d.querySelectorAll(".in button")].forEach((b,i)=>b.animate([{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:260,delay:40+i*22,easing:EASE_OUT,fill:"backwards"})); }
+  buildCounts(); const d=$("#drawer"); if(drawerAnim) drawerAnim.cancel(); d.hidden=false; drawerOpen=true; $("#cntBtn").setAttribute("aria-expanded","true"); sfx("tap");
+  if(canAnim(d)) drawerAnim=d.animate([DRAWER_SHUT,DRAWER_OPEN],{duration:200,easing:EASE_OUT});
 }
 function closeDrawer(){
   if(!drawerOpen) return; drawerOpen=false; const d=$("#drawer"); $("#cntBtn").setAttribute("aria-expanded","false");
-  if(canAnim(d)){ const a=d.animate([{maxHeight:d.scrollHeight+"px",opacity:1},{maxHeight:"0px",opacity:0}],{duration:200,easing:EASE_IN}); a.onfinish=()=>{ if(!drawerOpen) d.hidden=true; }; }
+  if(drawerAnim) drawerAnim.cancel();
+  if(canAnim(d)){ drawerAnim=d.animate([DRAWER_OPEN,DRAWER_SHUT],{duration:130,easing:EASE_IN,fill:"forwards"}); drawerAnim.onfinish=()=>{ if(!drawerOpen){ d.hidden=true; drawerAnim.cancel(); } }; }
   else d.hidden=true;
 }
 $("#cntBtn").onclick=e=>{ e.stopPropagation(); drawerOpen?closeDrawer():openDrawer(); };
