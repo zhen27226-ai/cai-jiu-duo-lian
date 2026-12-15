@@ -81,7 +81,7 @@ if(boss){ctx.fillStyle='#ff382d';ctx.fillRect(sx-size*.14,y+size*.15,size*.28,Ma
 if(!target){ctx.fillStyle='rgba(3,8,9,.7)';ctx.fillRect(sx-size*.2,y+size*.015,size*.4,Math.max(4,size*.025));ctx.fillStyle=boss?'#ffb13f':'#d65d4c';ctx.fillRect(sx-size*.2,y+size*.015,size*.4*Math.max(0,e.hp/e.maxHp),Math.max(4,size*.025))}
 }
 // weapon silhouette, receiver, rail, sight and moving recoil
-const sway=Math.sin(now*5.4)*1.4,wy=recoil+sway;
+const moving=!!(keys.w||keys.a||keys.s||keys.d),sway=Math.sin(now*5.4)*1.15+(moving?Math.sin(walkPhase)*2.1:0),wy=recoil+sway;
 ctx.save();ctx.translate(0,0);
 ctx.fillStyle='#10191d';ctx.beginPath();
 if(gun===1){ctx.moveTo(W*.37,H);ctx.lineTo(W*.435,H*.75+wy);ctx.lineTo(W*.565,H*.75+wy);ctx.lineTo(W*.63,H);ctx.closePath();ctx.fill();ctx.fillStyle='#687a7d';ctx.fillRect(W*.46,H*.73+wy,W*.08,H*.24);ctx.fillStyle='#29373b';ctx.fillRect(W*.43,H*.77+wy,W*.14,H*.035)}
