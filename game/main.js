@@ -352,6 +352,16 @@ function makeWhiteboxNPC(x,z,role){
  e(npcWhite,0,1.96,.01,.145,.18,.14);
  p(new THREE.SphereGeometry(.17,20,14,0,Math.PI*2,0,Math.PI*.6),npcShade,0,2.08,0);
  p(new THREE.TorusGeometry(.145,.018,8,24),npcAccent,0,2.04,0);
+ // Face planes, eye line, nose bridge and helmet retention hardware.
+ e(npcShade,-.052,1.985,.139,.018,.014,.012);e(npcShade,.052,1.985,.139,.018,.014,.012);
+ e(npcAccent,0,1.945,.151,.018,.035,.018);
+ p(new THREE.BoxGeometry(.075,.012,.012),npcShade,0,1.91,.143);
+ p(new THREE.CapsuleGeometry(.012,.19,4,8),trim,0,1.86,.105);
+ p(new THREE.BoxGeometry(.025,.12,.025),metal,-.145,1.88,.005);
+ p(new THREE.BoxGeometry(.025,.12,.025),metal,.145,1.88,.005);
+ p(new THREE.BoxGeometry(.09,.035,.045),metal,0,2.14,.145);
+ p(new THREE.BoxGeometry(.025,.12,.045),trim,-.115,2.08,.035);
+ p(new THREE.BoxGeometry(.025,.12,.045),trim,.115,2.08,.035);
  const arms=[];
  for(const side of [-1,1]){
   e(npcAccent,side*.31,1.59,0,.12,.14,.13);
@@ -389,6 +399,11 @@ function makeWhiteboxNPC(x,z,role){
  p(new THREE.BoxGeometry(.035,.13,.025),trim,0,1.91,.145);
  // Chest webbing, buckle plates and reinforced utility pouches.
  for(const side of [-1,1]){
+  // Raised shoulder caps, forearm guards and reinforced knee/boot plates.
+  const shoulder=p(new THREE.SphereGeometry(1,14,10),npcAccent,side*.34,1.58,.015);shoulder.scale.set(.145,.105,.15);
+  p(new THREE.BoxGeometry(.105,.21,.13),trim,side*.455,1.015,.09,0,side*.1);
+  p(new THREE.BoxGeometry(.12,.055,.14),metal,side*.145,.57,.125);
+  p(new THREE.BoxGeometry(.16,.075,.19),npcShade,side*.145,.39,.01);
   const strap=p(new THREE.BoxGeometry(.055,.48,.035),fabric,side*.145,1.38,.325,0,side*.13);
   p(new THREE.BoxGeometry(.07,.07,.025),metal,side*.145,1.37,.35);
   for(let k=0;k<2;k++){p(new THREE.BoxGeometry(.105,.13,.075),fabric,side*.19,1.19-k*.17,.345);p(new THREE.BoxGeometry(.075,.025,.012),metal,side*.19,1.22-k*.17,.387)}
@@ -413,6 +428,14 @@ function makeEnemy(x,z,type='rifle'){
  p(new THREE.SphereGeometry(.18,20,14,0,Math.PI*2,0,Math.PI*.62),enemyMats.helmet,0,2.06,0);
  p(new THREE.TorusGeometry(.15,.018,8,24),gunMetal,0,2.02,0);
  e(gunMetal,0,1.98,.14,.07,.045,.045);
+ // Facial silhouette under the helmet: eyes, nose, jaw guard and NVG mount.
+ e(enemyMats.skin,-.052,1.925,.137,.022,.014,.012);e(enemyMats.skin,.052,1.925,.137,.022,.014,.012);
+ e(enemyMats.skin,0,1.89,.15,.018,.035,.018);
+ p(new THREE.BoxGeometry(.12,.045,.035),enemyMats.heavy,0,1.84,.145);
+ p(new THREE.BoxGeometry(.17,.045,.08),gunMetal,0,1.79,.09);
+ p(new THREE.BoxGeometry(.085,.035,.055),metal,0,2.15,.13);
+ p(new THREE.BoxGeometry(.025,.11,.045),gunMetal,-.13,2.08,.015);
+ p(new THREE.BoxGeometry(.025,.11,.045),gunMetal,.13,2.08,.015);
  const makePivotLimb=(ma,x,y,r,len)=>{const pivot=new THREE.Group();pivot.position.set(x,y,0);g.add(pivot);const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,5,12),ma);mesh.position.y=-len*.43;mesh.castShadow=true;mesh.receiveShadow=true;pivot.add(mesh);return pivot};
  const armL=makePivotLimb(uniform,-.39,1.55,.085,.37),armR=makePivotLimb(uniform,.39,1.55,.085,.37);
  const legL=makePivotLimb(enemyMats.pants,-.16,.78,.105,.48),legR=makePivotLimb(enemyMats.pants,.16,.78,.105,.48);
@@ -438,6 +461,12 @@ function makeEnemy(x,z,type='rifle'){
  // Field gear pass: helmet headset, eye protection, armor seams, magazine retention and knee guards.
  const gear=mat(0x202b2b,.62,.32),cloth=mat(0x68705e,.96),glassLens=new THREE.MeshStandardMaterial({color:0x789b9d,metalness:.55,roughness:.2});
  for(const side of [-1,1]){
+  // Layered shoulder armor, elbow caps, forearm guards and reinforced knees.
+  const cap=p(new THREE.SphereGeometry(1,14,10),heavy?enemyMats.heavy:gear,side*.37,1.57,.015);cap.scale.set(.155,.12,.15);
+  p(new THREE.BoxGeometry(.12,.18,.14),gear,side*.43,1.29,.08,0,side*.12);
+  p(new THREE.BoxGeometry(.12,.22,.13),cloth,side*.43,1.08,.08,0,side*.1);
+  p(new THREE.BoxGeometry(.18,.12,.09),metal,side*.16,.76,.13);
+  p(new THREE.BoxGeometry(.16,.07,.12),rubber,side*.16,.68,.12);
   p(new THREE.BoxGeometry(.055,.13,.16),gear,side*.15,1.96,-.005);
   p(new THREE.CylinderGeometry(.039,.039,.035,12),metal,side*.18,1.96,.005,Math.PI/2);
   p(new THREE.BoxGeometry(.052,.045,.065),glassLens,side*.06,1.99,.13);
