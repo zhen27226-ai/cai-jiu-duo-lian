@@ -2,9 +2,10 @@ import * as THREE from 'three';
 
 const canvas=document.querySelector('#view');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+let qualityDpr=1.6;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,qualityDpr));
 function getViewport(){const vv=window.visualViewport;return {w:Math.max(1,Math.round(vv?.width||window.innerWidth)),h:Math.max(1,Math.round(vv?.height||window.innerHeight))};}
-function resizeRenderer(){const {w,h}=getViewport();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+function resizeRenderer(){const {w,h}=getViewport();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,qualityDpr));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -22,6 +23,7 @@ resizeRenderer();
 
 const hemi=new THREE.HemisphereLight(0xb8d0dc,0x202a2b,1.05);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffd1a0,2.35);sun.position.set(-13,24,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;sun.shadow.bias=-.00035;scene.add(sun);
+function applyQuality(q='high'){const p=({ultra:{dpr:2,shadow:3072,enabled:true,exposure:1.22},high:{dpr:1.6,shadow:2048,enabled:true,exposure:1.18},balanced:{dpr:1.25,shadow:1536,enabled:true,exposure:1.12},low:{dpr:1,shadow:1024,enabled:false,exposure:1.05}})[q]||{dpr:1.6,shadow:2048,enabled:true,exposure:1.18};qualityDpr=p.dpr;renderer.shadowMap.enabled=p.enabled;sun.shadow.mapSize.set(p.shadow,p.shadow);sun.shadow.needsUpdate=true;renderer.toneMappingExposure=p.exposure;resizeRenderer();}
 const fill=new THREE.DirectionalLight(0x6f9db5,.72);fill.position.set(14,9,-18);scene.add(fill);
 
 const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
@@ -558,8 +560,8 @@ const settingsEl=document.querySelector('#settings'),pauseEl=document.querySelec
 function openSettings(from){settingsReturn=from;settingsEl.classList.remove('hidden');pauseEl.classList.add('hidden');menuEl.classList.add('hidden')}
 function closeSettings(){settingsEl.classList.add('hidden');if(settingsReturn==='pause')pauseEl.classList.remove('hidden');else menuEl.classList.remove('hidden')}
 document.querySelector('#openSettings').onclick=()=>openSettings('menu');document.querySelector('#pauseSettings').onclick=()=>openSettings('pause');document.querySelector('#closeSettings').onclick=closeSettings;
-document.querySelector('#saveSettings').onclick=()=>{lookSensitivity=Number(document.querySelector('#sensitivity').value)/1000;cameraShakeEnabled=document.querySelector('#cameraShake').checked;masterVolume=Number(document.querySelector('#volume').value)/100;const q=document.querySelector('#quality').value,dpr=q==='ultra'?2:q==='high'?1.6:q==='balanced'?1.25:1;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,dpr));resizeRenderer();try{localStorage.setItem('ironwall.settings',JSON.stringify({sensitivity:document.querySelector('#sensitivity').value,quality:q,volume:document.querySelector('#volume').value,cameraShake:cameraShakeEnabled}))}catch(e){}showMessage('设置已保存');closeSettings()};
-try{const saved=JSON.parse(localStorage.getItem('ironwall.settings')||'null');if(saved){document.querySelector('#sensitivity').value=saved.sensitivity||4.5;document.querySelector('#quality').value=saved.quality||'high';document.querySelector('#volume').value=saved.volume||80;document.querySelector('#cameraShake').checked=saved.cameraShake!==false;lookSensitivity=Number(document.querySelector('#sensitivity').value)/1000;cameraShakeEnabled=saved.cameraShake!==false;masterVolume=Number(saved.volume??80)/100}}catch(e){}
+document.querySelector('#saveSettings').onclick=()=>{lookSensitivity=Number(document.querySelector('#sensitivity').value)/1000;cameraShakeEnabled=document.querySelector('#cameraShake').checked;masterVolume=Number(document.querySelector('#volume').value)/100;const q=document.querySelector('#quality').value;applyQuality(q);try{localStorage.setItem('ironwall.settings',JSON.stringify({sensitivity:document.querySelector('#sensitivity').value,quality:q,volume:document.querySelector('#volume').value,cameraShake:cameraShakeEnabled}))}catch(e){}showMessage('设置已保存');closeSettings()};
+try{const saved=JSON.parse(localStorage.getItem('ironwall.settings')||'null');if(saved){document.querySelector('#sensitivity').value=saved.sensitivity||4.5;document.querySelector('#quality').value=saved.quality||'high';document.querySelector('#volume').value=saved.volume||80;document.querySelector('#cameraShake').checked=saved.cameraShake!==false;applyQuality(saved.quality||'high');lookSensitivity=Number(document.querySelector('#sensitivity').value)/1000;cameraShakeEnabled=saved.cameraShake!==false;masterVolume=Number(saved.volume??80)/100}}catch(e){}
 function pauseGame(){if(!playing)return;playing=false;move.f=0;move.s=0;fireLoop=false;for(const set of heldPointers.values())set.clear();document.querySelectorAll('.btn.pressed').forEach(b=>b.classList.remove('pressed'));keysRun=false;crouching=false;jumpVelocity=0;playerY=1.72;resetStick();pauseEl.classList.remove('hidden')}
 document.querySelector('#pauseBtn').onclick=pauseGame;document.querySelector('#resume').onclick=()=>{pauseEl.classList.add('hidden');playing=true;clock.getDelta()};
 document.querySelector('#quitMenu').onclick=()=>{if(confirm('确定退出当前行动并返回主页面吗？')){playing=false;clearEnemies();pauseEl.classList.add('hidden');settingsEl.classList.add('hidden');document.querySelector('#end').classList.add('hidden');menuEl.classList.remove('hidden');camera.position.set(0,1.72,7);yaw=0;pitch=0;camera.rotation.set(0,0,0);updateHUD()}};
