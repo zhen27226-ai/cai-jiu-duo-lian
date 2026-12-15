@@ -90,7 +90,7 @@ box(-14.5,8,-18.5,5.5,.3,4.2,wood);box(-14.5,9,-18.5,5.5,1.7,.25,darkConcrete);
 const towerLamp=new THREE.SpotLight(0xe8f2db,65,55,.28,.65,1.2);towerLamp.position.set(-14.5,9.7,-18.5);towerLamp.target.position.set(1,0,0);scene.add(towerLamp,towerLamp.target);
 
 // Weapon is a detailed first-person 3D assembly attached to the camera.
-const weaponRoot=new THREE.Group();camera.add(weaponRoot);weaponRoot.position.set(.34,-.32,-.62);
+const weaponRoot=new THREE.Group();camera.add(weaponRoot);weaponRoot.position.set(.30,-.30,-.62);weaponRoot.scale.setScalar(.84);
 const weaponHipPosition=new THREE.Vector3(.34,-.32,-.62),weaponAimPosition=new THREE.Vector3(.06,-.245,-.49);
 const gunMetal=mat(0x20292e,.3,.82),polymer=mat(0x252d2c,.68,.05),rubber=mat(0x111718,.95),brass=mat(0xa77c42,.34,.72);
 const shellCasings=[],shellGeometry=new THREE.CylinderGeometry(.012,.012,.052,10),shellMaterial=new THREE.MeshStandardMaterial({color:0xb58a48,metalness:.72,roughness:.28});
