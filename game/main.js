@@ -83,22 +83,130 @@ let currentGun=0,weaponMeshes=[];
 function clearWeapon(){for(const m of weaponMeshes){weaponRoot.remove(m);m.geometry?.dispose()}weaponMeshes=[]}
 function gunPart(geo,material,x,y,z,rx=0,ry=0,rz=0){let m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;weaponRoot.add(m);weaponMeshes.push(m);return m}
 function makeWeapon(){
- clearWeapon();const rifle=currentGun!==1, sniper=currentGun===3,shotgun=currentGun===1;
- gunPart(new THREE.BoxGeometry(.18,.16,.65),gunMetal,0,0,0);
- gunPart(new THREE.BoxGeometry(.2,.08,.4),polymer,0,-.13,.05);
- gunPart(new THREE.BoxGeometry(.12,.24,.16),rubber,0,-.18,.2,.25);
- gunPart(new THREE.BoxGeometry(.08,.25,.12),polymer,0,-.18,-.1,-.25);
- gunPart(new THREE.CylinderGeometry(.035,.035,shotgun?.95:sniper?1.35:.9,16),gunMetal,0,.025,-.62,Math.PI/2);
- gunPart(new THREE.CylinderGeometry(.052,.052,.08,16),rubber,0,.025,-(sniper?1.31:shotgun?.91:.86),Math.PI/2);
- gunPart(new THREE.BoxGeometry(.035,.055,.5),metal,0,.115,-.22);
- gunPart(new THREE.BoxGeometry(.06,.13,.08),gunMetal,0,.18,-.18);
- if(sniper){gunPart(new THREE.CylinderGeometry(.07,.07,.42,16),rubber,0,.19,-.18,Math.PI/2);gunPart(new THREE.CylinderGeometry(.09,.09,.05,16),gunMetal,0,.19,-.18)}
- else{gunPart(new THREE.BoxGeometry(.09,.28,.14),polymer,0,-.24,-.05);gunPart(new THREE.BoxGeometry(.11,.1,.22),rubber,0,-.26,.2)}
- for(let i=0;i<4;i++)gunPart(new THREE.BoxGeometry(.012,.012,.32),i%2?gunMetal:brass,(i-1.5)*.035,.085,-.35);
- // visible iron sights and front post
- gunPart(new THREE.BoxGeometry(.045,.07,.06),gunMetal,0,.17,-.45);
- gunPart(new THREE.BoxGeometry(.025,.1,.035),gunMetal,0,.17,-.88);
+ clearWeapon();
+ const add=(geo,ma,x,y,z,rx=0,ry=0,rz=0)=>gunPart(geo,ma,x,y,z,rx,ry,rz);
+ const box=(ma,x,y,z,w,h,d,rz=0)=>add(new THREE.BoxGeometry(w,h,d),ma,x,y,z,0,0,rz);
+ const cyl=(ma,x,y,z,r1,r2,len,rz=Math.PI/2)=>add(new THREE.CylinderGeometry(r1,r2,len,18),ma,x,y,z,rz);
+ const tor=(ma,x,y,z,r,t)=>add(new THREE.TorusGeometry(r,t,8,24),ma,x,y,z,Math.PI/2);
+ const m4=currentGun===0,shot=currentGun===1,ak=currentGun===2,sniper=currentGun===3;
+ const woodMat=mat(ak?0x67442a:0x342f27,.72,.08),dark=mat(0x111719,.82,.12),steel=mat(0x485258,.28,.88),edge=mat(0x758087,.32,.72);
+ // Receiver and upper/lower receiver have separate bevel-like layered shells.
+ box(gunMetal,0,0,-.03,.19,.17,.48);
+ box(steel,0,.075,-.08,.185,.055,.39);
+ box(dark,0,-.095,-.045,.15,.045,.37);
+ box(polymer,0,-.15,.12,.105,.25,.16,-.12); // pistol grip
+ box(dark,0,-.27,.13,.12,.035,.17);
+ // Ejection port, selector, pins, trigger guard and trigger.
+ box(dark,.101,.025,-.13,.012,.055,.16);
+ box(edge,.109,.025,-.13,.006,.027,.105);
+ for(const z of [-.2,-.02,.12])add(new THREE.CylinderGeometry(.014,.014,.012,12),edge,.101,-.035,z,0,0,Math.PI/2);
+ add(new THREE.TorusGeometry(.075,.009,8,20),steel,0,-.115,.025,Math.PI/2);
+ box(edge,0,-.12,-.005,.018,.075,.025,-.18);
+ // Rear stock differs by platform.
+ if(m4){
+  box(polymer,0,-.005,.39,.13,.13,.42);
+  box(dark,0,-.005,.55,.16,.16,.13);
+  box(edge,0,-.005,.28,.035,.035,.22);
+  box(polymer,0,-.005,.66,.14,.18,.07);
+ }else if(ak){
+  box(woodMat,0,-.005,.39,.13,.12,.4);
+  box(woodMat,0,-.02,.58,.15,.17,.14);
+  box(dark,0,-.1,.28,.11,.1,.16);
+ }else if(shot){
+  box(polymer,0,-.01,.42,.16,.15,.44);
+  box(rubber,0,-.015,.62,.17,.18,.1);
+ }else{
+  box(polymer,0,-.005,.42,.13,.14,.48);
+  box(rubber,0,-.01,.64,.15,.18,.09);
+  box(edge,0,.06,.28,.025,.025,.28);
+ }
+ // Magazine / shell tube: individual platform silhouettes.
+ if(m4){
+  box(polymer,0,-.25,-.08,.105,.29,.14,-.09);
+  box(dark,0,-.4,-.09,.11,.025,.15,-.09);
+  for(let i=0;i<4;i++)box(edge,.056,-.22-i*.045,-.08,.008,.012,.09);
+ }else if(ak){
+  for(let i=0;i<5;i++)box(woodMat,0,-.23-i*.027,-.08-i*.022,.115,.075,.105,-.17);
+  box(dark,0,-.36,-.18,.12,.025,.11,-.17);
+ }else if(shot){
+  cyl(steel,0,-.035,-.43,.043,.043,.78);
+  for(let i=0;i<3;i++)tor(dark,0,-.035,-.2-i*.18,.044,.008);
+  box(polymer,0,-.16,-.35,.13,.13,.25);
+ }else{
+  box(polymer,0,-.23,-.08,.11,.27,.14);
+  box(dark,0,-.37,-.08,.12,.025,.15);
+ }
+ // Handguard and barrel shroud.
+ if(m4||ak){
+  const hand=m4?polymer:woodMat;
+  box(hand,0,.005,-.47,.17,.13,.56);
+  for(let side of [-1,1]){
+   box(dark,side*.088,.005,-.47,.012,.075,.48);
+   for(let i=0;i<7;i++)box(edge,side*.096,.005,-.27-i*.06,.008,.012,.025);
+  }
+  for(let i=0;i<5;i++)box(dark,0,.078,-.27-i*.09,.11,.012,.018);
+  box(steel,0,.005,-.78,.085,.085,.08);
+ }else if(shot){
+  box(polymer,0,.005,-.42,.15,.14,.45);
+  box(rubber,0,-.095,-.43,.17,.045,.32);
+  for(let i=0;i<5;i++)box(dark,0,-.095,-.3-i*.06,.17,.012,.012);
+ }else{
+  box(polymer,0,.005,-.48,.13,.12,.54);
+  for(let side of [-1,1])box(dark,side*.069,.005,-.48,.009,.09,.5);
+ }
+ // Barrel, stepped muzzle and front sight.
+ const barrelLen=shot?1.02:sniper?1.35:.72;
+ cyl(steel,0,.025,-.83,.025,.031,barrelLen);
+ cyl(dark,0,.025,-.83-barrelLen/2,.038,.038,.12);
+ tor(edge,0,.025,-.83-barrelLen/2,.038,.006);
+ if(!shot){
+  box(steel,0,.105,-.83,.055,.07,.055);
+  box(dark,0,.15,-.83,.022,.045,.025);
+ }
+ // Top Picatinny rail with repeated transverse slots.
+ box(dark,0,.112,-.24,.09,.025,.85);
+ for(let i=0;i<15;i++)box(edge,0,.132,-.63+i*.055,.095,.012,.018);
+ // Platform-specific optic, scope and sights.
+ if(sniper){
+  cyl(dark,0,.235,-.25,.067,.067,.47,Math.PI/2);
+  cyl(steel,0,.235,-.49,.085,.085,.07,Math.PI/2);
+  cyl(steel,0,.235,-.01,.085,.085,.07,Math.PI/2);
+  cyl(dark,0,.235,-.25,.043,.043,.5,Math.PI/2);
+  box(edge,0,.17,-.25,.07,.035,.12);
+  box(dark,0,.15,-.25,.1,.04,.17);
+  // Bolt handle and cheek rest.
+  cyl(edge,.12,.02,-.12,.018,.018,.16,0);
+  add(new THREE.SphereGeometry(.027,12,10),dark,.12,.02,-.2);
+  box(rubber,0,.105,.42,.14,.055,.22);
+  // Bipod legs.
+  for(let side of [-1,1]){
+   add(new THREE.CylinderGeometry(.012,.018,.32,10),steel,side*.07,-.16,-.62,0,0,side*.22);
+   add(new THREE.CylinderGeometry(.02,.02,.06,10),dark,side*.105,-.31,-.66);
+  }
+ }else if(m4){
+  box(dark,0,.19,.02,.055,.045,.12);
+  box(steel,0,.22,.02,.018,.035,.025);
+  box(dark,0,.19,-.73,.04,.055,.08);
+  box(steel,0,.22,-.73,.018,.04,.025);
+  // Compact red-dot optic with hood.
+  add(new THREE.CylinderGeometry(.045,.045,.12,18),dark,0,.205,-.22,Math.PI/2);
+  add(new THREE.TorusGeometry(.046,.008,8,24),edge,0,.205,-.28,Math.PI/2);
+  box(dark,0,.15,-.22,.08,.025,.15);
+ }else if(ak){
+  box(steel,0,.18,-.05,.04,.09,.07);
+  box(dark,0,.22,-.05,.018,.035,.025);
+  box(steel,0,.16,-.76,.04,.07,.06);
+ }else{
+  box(steel,0,.18,-.13,.045,.1,.08);
+  box(dark,0,.23,-.13,.018,.04,.025);
+ }
+ // Sling swivel points and small fasteners.
+ for(const side of [-1,1]){
+  add(new THREE.TorusGeometry(.025,.006,6,14),steel,side*.085,-.075,.36,Math.PI/2);
+  add(new THREE.CylinderGeometry(.012,.012,.009,10),edge,side*.101,.025,-.04,0,0,Math.PI/2);
+ }
 }
+
 makeWeapon();
 
 // Enemy models are actual articulated mesh groups.
