@@ -239,7 +239,7 @@ function makeWeapon(){
 makeWeapon();
 
 // First-person tactical arms: compact forearms terminate at the rifle's support handguard and pistol grip.
-const weaponHands=new THREE.Group();weaponRoot.add(weaponHands);weaponHands.position.set(-.035,.38,.015);
+const weaponHands=new THREE.Group();weaponRoot.add(weaponHands);weaponHands.position.set(-.035,.04,.015);
 const sleeveMat=mat(0x343f38,.9),sleeveEdge=mat(0x7d806b,.78),gloveMat=mat(0x252d29,.94),glovePad=mat(0x626d5e,.82),stitchMat=mat(0xc0ad7d,.82);
 function handLimb(a,b,r,material){
  const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);
@@ -252,32 +252,32 @@ function handPart(geo,material,pos,scale,rotation=0){
  const mesh=new THREE.Mesh(geo,material);mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.z=rotation;mesh.castShadow=true;mesh.receiveShadow=true;weaponHands.add(mesh);return mesh;
 }
 // Left support hand: moved onto the camera-facing side of the forward handguard.
-handLimb([.62,-.72,.05],[.15,-.20,-.10],.064,sleeveMat);
-handPart(new THREE.TorusGeometry(.067,.011,8,20),sleeveEdge,[.15,-.205,-.075],[1,1,1],-.42);
-handPart(new THREE.SphereGeometry(1,20,16),gloveMat,[.13,-.15,-.105],[.105,.075,.12],-.12);
-handPart(new THREE.SphereGeometry(1,16,12),glovePad,[.13,-.195,-.075],[.082,.024,.09],-.12);
+handLimb([.62,-.72,-.22],[.15,-.20,-.43],.064,sleeveMat);
+handPart(new THREE.TorusGeometry(.067,.011,8,20),sleeveEdge,[.15,-.205,-.405],[1,1,1],-.42);
+handPart(new THREE.SphereGeometry(1,20,16),gloveMat,[.13,-.15,-.435],[.105,.075,.12],-.12);
+handPart(new THREE.SphereGeometry(1,16,12),glovePad,[.13,-.195,-.405],[.082,.024,.09],-.12);
 for(let i=0;i<4;i++){
  const x=.065+i*.037;
- handPart(new THREE.CapsuleGeometry(.016,.075,4,9),gloveMat,[x,-.205,-.025],[1,1,1],Math.PI/2);
- handPart(new THREE.BoxGeometry(.025,.012,.025),glovePad,[x,-.188,-.065],[1,1,1],-.08);
+ handPart(new THREE.CapsuleGeometry(.016,.075,4,9),gloveMat,[x,-.205,-.355],[1,1,1],Math.PI/2);
+ handPart(new THREE.BoxGeometry(.025,.012,.025),glovePad,[x,-.188,-.395],[1,1,1],-.08);
 }
 // Right firing hand: wraps the camera-facing side of the pistol grip.
-handLimb([.59,-.74,.68],[.075,-.20,.30],.064,sleeveMat);
-handPart(new THREE.TorusGeometry(.067,.011,8,20),sleeveEdge,[.075,-.21,.32],[1,1,1],.48);
-handPart(new THREE.SphereGeometry(1,20,16),gloveMat,[.045,-.15,.285],[.105,.078,.105],.12);
-handPart(new THREE.SphereGeometry(1,16,12),glovePad,[.05,-.195,.31],[.082,.024,.082],.12);
+handLimb([.59,-.74,.40],[.075,-.20,.075],.064,sleeveMat);
+handPart(new THREE.TorusGeometry(.067,.011,8,20),sleeveEdge,[.075,-.21,.095],[1,1,1],.48);
+handPart(new THREE.SphereGeometry(1,20,16),gloveMat,[.045,-.15,.065],[.105,.078,.105],.12);
+handPart(new THREE.SphereGeometry(1,16,12),glovePad,[.05,-.195,.09],[.082,.024,.082],.12);
 for(let i=0;i<4;i++){
  const x=-.015+i*.034;
- handPart(new THREE.CapsuleGeometry(.016,.068,4,9),gloveMat,[x,-.195,.36],[1,1,1],Math.PI/2);
- handPart(new THREE.BoxGeometry(.024,.012,.024),glovePad,[x,-.175,.325],[1,1,1],.08);
+ handPart(new THREE.CapsuleGeometry(.016,.068,4,9),gloveMat,[x,-.195,.14],[1,1,1],Math.PI/2);
+ handPart(new THREE.BoxGeometry(.024,.012,.024),glovePad,[x,-.175,.105],[1,1,1],.08);
 }
 // Reinforced knuckle guards, stitched panels, and cuff tabs.
 for(let i=0;i<3;i++){
- handPart(new THREE.BoxGeometry(.025,.009,.04),stitchMat,[.085+i*.032,-.095,-.075],[1,1,1],-.12);
- handPart(new THREE.BoxGeometry(.025,.009,.035),stitchMat,[-.005+i*.032,-.10,.285],[1,1,1],.12);
+ handPart(new THREE.BoxGeometry(.025,.009,.04),stitchMat,[.085+i*.032,-.095,-.405],[1,1,1],-.12);
+ handPart(new THREE.BoxGeometry(.025,.009,.035),stitchMat,[-.005+i*.032,-.10,.065],[1,1,1],.12);
 }
-handPart(new THREE.BoxGeometry(.13,.025,.035),sleeveEdge,[.15,-.235,.015],[1,1,1],-.42);
-handPart(new THREE.BoxGeometry(.13,.025,.035),sleeveEdge,[.075,-.24,.43],[1,1,1],.48);
+handPart(new THREE.BoxGeometry(.13,.025,.035),sleeveEdge,[.15,-.235,-.345],[1,1,1],-.42);
+handPart(new THREE.BoxGeometry(.13,.025,.035),sleeveEdge,[.075,-.24,.155],[1,1,1],.48);
 
 // Enemy models are actual articulated mesh groups.
 const enemies=[];
