@@ -109,7 +109,8 @@ const impactSparks=[],sparkGeometry=new THREE.SphereGeometry(.012,6,5),sparkMate
 function spawnImpact(point){for(let i=0;i<6;i++){const spark=new THREE.Mesh(sparkGeometry,sparkMaterial);spark.position.copy(point);spark.scale.set(.65,.65,2.4);spark.userData.velocity=new THREE.Vector3((Math.random()-.5)*3,Math.random()*2.5+.35,(Math.random()-.5)*3);spark.userData.life=0;scene.add(spark);impactSparks.push(spark)}while(impactSparks.length>48){const old=impactSparks.shift();scene.remove(old)}}
 function ejectShell(){const shell=new THREE.Mesh(shellGeometry,shellMaterial);const origin=weaponRoot.localToWorld(new THREE.Vector3(.14,.025,-.16));shell.position.copy(origin);shell.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,Math.random()*Math.PI);shell.castShadow=true;scene.add(shell);const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion),forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);shell.userData.velocity=right.multiplyScalar(1.25+Math.random()*.55).add(up.multiplyScalar(.65+Math.random()*.45)).add(forward.multiplyScalar(-.25+Math.random()*.5));shell.userData.spin=new THREE.Vector3(8+Math.random()*9,5+Math.random()*8,7+Math.random()*10);shell.userData.life=0;shellCasings.push(shell);if(shellCasings.length>24){const old=shellCasings.shift();scene.remove(old)}}
 let currentGun=0,weaponMeshes=[],weaponRecoil=0,weaponKickPitch=0,weaponKickYaw=0,weaponSway=0,weaponReload=0,weaponReloadDuration=1.4;
-function clearWeapon(){for(const m of weaponMeshes){weaponRoot.remove(m);m.geometry?.dispose()}weaponMeshes=[]}
+let reloadMagazineGroup=null;
+function clearWeapon(){for(const m of weaponMeshes){weaponRoot.remove(m);m.geometry?.dispose()}weaponMeshes=[];if(reloadMagazineGroup){weaponRoot.remove(reloadMagazineGroup);reloadMagazineGroup=null}}
 function gunPart(geo,material,x,y,z,rx=0,ry=0,rz=0){let m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;weaponRoot.add(m);weaponMeshes.push(m);return m}
 function makeWeapon(){
  clearWeapon();
@@ -149,21 +150,26 @@ function makeWeapon(){
   box(rubber,0,-.01,.64,.15,.18,.09);
   box(edge,0,.06,.28,.025,.025,.28);
  }
- // Magazine / shell tube: individual platform silhouettes.
- if(m4){
-  box(polymer,0,-.25,-.08,.105,.29,.14,-.09);
-  box(dark,0,-.4,-.09,.11,.025,.15,-.09);
-  for(let i=0;i<4;i++)box(edge,.056,-.22-i*.045,-.08,.008,.012,.09);
- }else if(ak){
-  for(let i=0;i<5;i++)box(woodMat,0,-.23-i*.027,-.08-i*.022,.115,.075,.105,-.17);
-  box(dark,0,-.36,-.18,.12,.025,.11,-.17);
+ // Detachable magazine is its own animated assembly; shotgun retains its fixed tube.
+ if(m4||ak||sniper){
+  reloadMagazineGroup=new THREE.Group();weaponRoot.add(reloadMagazineGroup);
+  const magBox=(ma,x,y,z,w,h,d,rz=0)=>{const part=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ma);part.position.set(x,y,z);part.rotation.z=rz;part.castShadow=true;part.receiveShadow=true;reloadMagazineGroup.add(part)};
+  if(m4){
+   magBox(polymer,0,-.25,-.08,.105,.29,.14,-.09);
+   magBox(dark,0,-.4,-.09,.11,.025,.15,-.09);
+   for(let i=0;i<4;i++)magBox(edge,.056,-.22-i*.045,-.08,.008,.012,.09);
+  }else if(ak){
+   for(let i=0;i<5;i++)magBox(woodMat,0,-.23-i*.027,-.08-i*.022,.115,.075,.105,-.17);
+   magBox(dark,0,-.36,-.18,.12,.025,.11,-.17);
+  }else{
+   magBox(polymer,0,-.23,-.08,.11,.27,.14);
+   magBox(dark,0,-.37,-.08,.12,.025,.15);
+  }
+  reloadMagazineGroup.userData.baseY=0;reloadMagazineGroup.userData.baseZ=0;
  }else if(shot){
   cyl(steel,0,-.035,-.43,.043,.043,.78);
   for(let i=0;i<3;i++)tor(dark,0,-.035,-.2-i*.18,.044,.008);
   box(polymer,0,-.16,-.35,.13,.13,.25);
- }else{
-  box(polymer,0,-.23,-.08,.11,.27,.14);
-  box(dark,0,-.37,-.08,.12,.025,.15);
  }
  // Handguard and barrel shroud.
  if(m4||ak){
@@ -459,6 +465,18 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min(clock.getDe
   weaponHands.position.y+=(.04+handReloadY-weaponHands.position.y)*(1-Math.exp(-dt*14));
   weaponHands.rotation.x+=((weaponReload/weaponReloadDuration)*.12-weaponHands.rotation.x)*(1-Math.exp(-dt*12));
   weaponHands.rotation.z+=((aiming?-.018:0)+reloadPulse*.025-weaponHands.rotation.z)*(1-Math.exp(-dt*12));
+  // Magazine removal, brief hold, and reinsertion are visible on detachable-magazine weapons.
+  if(reloadMagazineGroup){
+   const detach=Math.max(0,Math.min(1,(reloadProgress-.24)/.16));
+   const reinsert=Math.max(0,Math.min(1,(reloadProgress-.70)/.18));
+   const removed=weaponReload>0?Math.max(0,detach-reinsert):0;
+   const seat=weaponReload>0?Math.min(1,reinsert):0;
+   const magY=-.30*removed+.30*seat;
+   const magZ=.09*removed-.09*seat;
+   reloadMagazineGroup.position.y+=(magY-reloadMagazineGroup.position.y)*(1-Math.exp(-dt*18));
+   reloadMagazineGroup.position.z+=(magZ-reloadMagazineGroup.position.z)*(1-Math.exp(-dt*18));
+   reloadMagazineGroup.rotation.x+=((-.10*removed+.10*seat)-reloadMagazineGroup.rotation.x)*(1-Math.exp(-dt*16));
+  }
   // The support hand leaves the handguard, reaches the magazine well, pauses, then returns to its grip.
   const reachIn=Math.max(0,Math.min(1,(reloadProgress-.10)/.22));
   const returnOut=Math.max(0,Math.min(1,(.94-reloadProgress)/.22));
