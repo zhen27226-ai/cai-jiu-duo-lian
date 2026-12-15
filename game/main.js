@@ -356,12 +356,12 @@ function makeWhiteboxNPC(x,z,role){
  e(npcShade,-.052,1.985,.139,.018,.014,.012);e(npcShade,.052,1.985,.139,.018,.014,.012);
  e(npcAccent,0,1.945,.151,.018,.035,.018);
  p(new THREE.BoxGeometry(.075,.012,.012),npcShade,0,1.91,.143);
- p(new THREE.CapsuleGeometry(.012,.19,4,8),trim,0,1.86,.105);
+ p(new THREE.CapsuleGeometry(.012,.19,4,8),npcShade,0,1.86,.105);
  p(new THREE.BoxGeometry(.025,.12,.025),metal,-.145,1.88,.005);
  p(new THREE.BoxGeometry(.025,.12,.025),metal,.145,1.88,.005);
  p(new THREE.BoxGeometry(.09,.035,.045),metal,0,2.14,.145);
- p(new THREE.BoxGeometry(.025,.12,.045),trim,-.115,2.08,.035);
- p(new THREE.BoxGeometry(.025,.12,.045),trim,.115,2.08,.035);
+ p(new THREE.BoxGeometry(.025,.12,.045),npcShade,-.115,2.08,.035);
+ p(new THREE.BoxGeometry(.025,.12,.045),npcShade,.115,2.08,.035);
  const arms=[];
  for(const side of [-1,1]){
   e(npcAccent,side*.31,1.59,0,.12,.14,.13);
