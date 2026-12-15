@@ -82,11 +82,63 @@ jobs:
           # Use a public Maven Central mirror first to avoid transient HTTP 429 throttling.
           sed -i "/mavenCentral()/i\\        maven { url 'https://maven.aliyun.com/repository/central' }" settings.gradle
           sed -i "/mavenCentral()/i\\        maven { url 'https://maven.aliyun.com/repository/central' }" build.gradle
+      - name: Browser runtime self-test and screenshots
+        continue-on-error: true
+        run: |
+          mkdir -p artifacts
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 4173 --directory www >/tmp/ironwall-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs';
+          const errors = [];
+          const browser = await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+          try {
+            const page = await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});
+            page.on('pageerror', e => errors.push('PAGE: '+e.message));
+            page.on('console', m => { if(m.type()==='error') errors.push('CONSOLE: '+m.text()); });
+            await page.goto('http://127.0.0.1:4173', {waitUntil:'networkidle',timeout:60000});
+            await page.waitForTimeout(1200);
+            await page.screenshot({path:'artifacts/ironwall-menu.png'});
+            await page.locator('#trainingStart').click();
+            await page.waitForTimeout(3500);
+            await page.screenshot({path:'artifacts/ironwall-gameplay.png'});
+            const state = await page.evaluate(() => {
+              const c=document.querySelector('#view');
+              const gl=c?.getContext('webgl2') || c?.getContext('webgl');
+              return {
+                title:document.title,
+                canvasPresent:!!c,
+                canvasSize:c?{width:c.width,height:c.height}:null,
+                webgl:!!gl,
+                webglVersion:gl?gl.getParameter(gl.VERSION):null,
+                menuHidden:document.querySelector('#menu')?.classList.contains('hidden'),
+                hudVisible:!!document.querySelector('#hud') && getComputedStyle(document.querySelector('#hud')).display!=='none',
+                viewport:{width:innerWidth,height:innerHeight}
+              };
+            });
+            fs.writeFileSync('artifacts/ironwall-runtime-check.txt',JSON.stringify({state,errors},null,2));
+            if(!state.webgl) throw new Error('WebGL context unavailable');
+            if(!state.menuHidden) throw new Error('Training start did not close the main menu');
+            if(errors.some(e=>e.startsWith('PAGE:'))) throw new Error(errors.join('\n'));
+            console.log('IRONWALL_BROWSER_SELF_TEST='+JSON.stringify(state));
+          } finally { await browser.close(); }
+          JS
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --max-workers=2
+      - name: Upload browser self-test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 铁壁行动-运行自检截图
+          path: artifacts/
+          if-no-files-found: warn
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
