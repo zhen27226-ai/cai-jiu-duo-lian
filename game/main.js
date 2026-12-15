@@ -228,7 +228,7 @@ function makeWeapon(){
 makeWeapon();
 
 // First-person tactical arms: compact forearms terminate at the rifle's support handguard and pistol grip.
-const weaponHands=new THREE.Group();weaponRoot.add(weaponHands);
+const weaponHands=new THREE.Group();weaponRoot.add(weaponHands);weaponHands.position.set(-.035,.38,.015);
 const sleeveMat=mat(0x343f38,.9),sleeveEdge=mat(0x7d806b,.78),gloveMat=mat(0x252d29,.94),glovePad=mat(0x626d5e,.82),stitchMat=mat(0xc0ad7d,.82);
 function handLimb(a,b,r,material){
  const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);
