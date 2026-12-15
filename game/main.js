@@ -147,6 +147,40 @@ for(const x of [-17,-12])for(const z of [-20,-17])box(x,4,z,.22,8,.22,metal);
 box(-14.5,8,-18.5,5.5,.3,4.2,wood);box(-14.5,9,-18.5,5.5,1.7,.25,darkConcrete);
 const towerLamp=new THREE.SpotLight(0xe8f2db,65,55,.28,.65,1.2);towerLamp.position.set(-14.5,9.7,-18.5);towerLamp.target.position.set(1,0,0);scene.add(towerLamp,towerLamp.target);
 
+// Watchtower structural pass: braced legs, access ladder, guarded platform and roof canopy.
+for(const x of [-17,-12]){
+ const braceA=box(x+.95,4.15,-18.5,1.9,.13,.14,rust,false);braceA.rotation.z=-.72;
+ const braceB=box(x-.95,4.15,-18.5,1.9,.13,.14,rust,false);braceB.rotation.z=.72;
+}
+for(const z of [-20,-17]){
+ const braceA=box(-14.5,4.1,z+.95,5.1,.12,.12,rust,false);braceA.rotation.z=.72;
+ const braceB=box(-14.5,4.1,z-.95,5.1,.12,.12,rust,false);braceB.rotation.z=-.72;
+}
+// Raised guardrails around the exposed observation deck.
+for(const z of [-20.45,-16.55]){
+ box(-14.5,8.82,z,5.35,.12,.12,metal,false);
+ for(let x=-16.95;x<=-12.05;x+=.82)box(x,8.43,z,.075,.78,.075,rust,false);
+}
+for(const x of [-17.18,-11.82]){
+ box(x,8.82,-18.5,.12,.12,3.75,metal,false);
+ for(let z=-20.05;z<=-16.95;z+=.78)box(x,8.43,z,.075,.78,.075,rust,false);
+}
+// Fixed access ladder on the outer east face.
+for(const z of [-19.12,-17.88]){
+ cylinder(-11.48,4.05,z,.045,.045,7.25,metal,10);
+}
+for(let y=.72;y<7.8;y+=.48){
+ const rung=cylinder(-11.48,y,-18.5,.027,.027,1.24,rust,8);rung.rotation.x=Math.PI/2;
+}
+// Weather canopy and corner supports above the observation position.
+for(const x of [-16.9,-12.1])for(const z of [-20.2,-16.8])cylinder(x,9.55,z,.055,.055,1.25,metal,8);
+box(-14.5,10.18,-18.5,5.45,.14,3.95,wood,false);
+box(-14.5,10.27,-18.5,5.25,.045,3.75,darkConcrete,false);
+// Small protective cage around the searchlight.
+for(const x of [-14.92,-14.08])for(const z of [-18.82,-18.18])cylinder(x,9.65,z,.025,.025,.72,metal,8);
+box(-14.5,9.3,-18.5,.92,.045,.72,metal,false);
+
+
 // Weapon is a detailed first-person 3D assembly attached to the camera.
 const weaponRoot=new THREE.Group();camera.add(weaponRoot);weaponRoot.position.set(.30,-.30,-.62);weaponRoot.scale.setScalar(.84);
 const weaponHipPosition=new THREE.Vector3(.34,-.32,-.62),weaponAimPosition=new THREE.Vector3(0,-.205,-.50);
