@@ -1,6 +1,11 @@
 name: Build Ironwall Android APK
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'game/**'
+      - '.github/workflows/ironwall-android.yml'
 permissions:
   contents: read
 jobs:
