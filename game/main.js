@@ -272,14 +272,14 @@ function handPart(geo,material,pos,scale,rotation=0){
 }
 // Left support hand: independently grouped so it can reach the magazine during reload.
 const supportHandGroup=new THREE.Group();weaponHands.add(supportHandGroup);handBuildTarget=supportHandGroup;
-handLimb([.62,-.72,-.22],[.15,-.20,-.43],.064,sleeveMat);
-handPart(new THREE.TorusGeometry(.067,.011,8,20),sleeveEdge,[.15,-.205,-.405],[1,1,1],-.42);
-handPart(new THREE.SphereGeometry(1,20,16),gloveMat,[.13,-.15,-.435],[.105,.075,.12],-.12);
-handPart(new THREE.SphereGeometry(1,16,12),glovePad,[.13,-.195,-.405],[.082,.024,.09],-.12);
+handLimb([.45,-.60,-.22],[-.02,-.08,-.43],.064,sleeveMat);
+handPart(new THREE.TorusGeometry(.067,.011,8,20),sleeveEdge,[-.02,-.085,-.405],[1,1,1],-.42);
+handPart(new THREE.SphereGeometry(1,20,16),gloveMat,[-.04,-.02,-.435],[.105,.075,.12],-.12);
+handPart(new THREE.SphereGeometry(1,16,12),glovePad,[-.04,-.065,-.405],[.082,.024,.09],-.12);
 for(let i=0;i<4;i++){
- const x=.065+i*.037;
- handPart(new THREE.CapsuleGeometry(.016,.075,4,9),gloveMat,[x,-.205,-.355],[1,1,1],Math.PI/2);
- handPart(new THREE.BoxGeometry(.025,.012,.025),glovePad,[x,-.188,-.395],[1,1,1],-.08);
+ const x=-.10+i*.037;
+ handPart(new THREE.CapsuleGeometry(.016,.075,4,9),gloveMat,[x,-.075,-.355],[1,1,1],Math.PI/2);
+ handPart(new THREE.BoxGeometry(.025,.012,.025),glovePad,[x,-.058,-.395],[1,1,1],-.08);
 }
 // Right firing hand: remains anchored to the pistol grip while the support hand reloads.
 handBuildTarget=weaponHands;
@@ -492,7 +492,7 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min(clock.getDe
   const reachIn=Math.max(0,Math.min(1,(reloadProgress-.10)/.22));
   const returnOut=Math.max(0,Math.min(1,(.94-reloadProgress)/.22));
   const reach=weaponReload>0?Math.min(reachIn,returnOut):0;
-  supportHandGroup.position.x+=(-.105*reach-supportHandGroup.position.x)*(1-Math.exp(-dt*16));
+  supportHandGroup.position.x+=(.055*reach-supportHandGroup.position.x)*(1-Math.exp(-dt*16));
   supportHandGroup.position.y+=(-.075*reach-supportHandGroup.position.y)*(1-Math.exp(-dt*16));
   supportHandGroup.position.z+=(.315*reach-supportHandGroup.position.z)*(1-Math.exp(-dt*16));
   supportHandGroup.rotation.z+=(-.22*reach-supportHandGroup.rotation.z)*(1-Math.exp(-dt*16));
