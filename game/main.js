@@ -100,6 +100,40 @@ for(let z=-16;z<19;z+=4){box(0,.041,z,.12,.012,1.55,paint,false)}
 for(const side of [-1,1]){box(side*4.28,.045,1.5,.12,.02,38,paint,false);for(let z=-14;z<17;z+=5){box(side*4.05,.055,z,.34,.025,1.05,warning,false)}}
 function rubble(x,z,seed){for(let i=0;i<7;i++){const g=new THREE.DodecahedronGeometry(.12+(i%3)*.075,0),m=new THREE.Mesh(g,debrisMat[(i+seed)%debrisMat.length]);m.position.set(x+Math.sin(i*8+seed)*.8,.12+(i%2)*.07,z+Math.cos(i*5+seed)*.7);m.rotation.set(i*.7,i*1.3,i*.4);m.scale.set(1.5,.55,1);m.castShadow=true;m.receiveShadow=true;scene.add(m)}}
 for(const p of [[-8,-8],[7,-9],[-18,2],[17,3],[-5,15],[9,13],[-21,-16],[21,-18]])rubble(p[0],p[1],Math.round(p[0]+p[1]));
+// Ground storytelling pass: tire-worn shoulders, drainage channels and impact scars.
+{
+ const trackMat=mat(0x252c2c,.99),edgeMat=mat(0x242c2d,.92),gravelMat=[mat(0x555b56),mat(0x777365),mat(0x343b39)];
+ for(const side of [-1,1]){
+  // Recessed drainage runs parallel to the service road, with repeated steel grates.
+  box(side*4.72,.025,1.5,.16,.045,37,edgeMat,false);
+  for(let z=-16;z<19;z+=2.2){
+   box(side*4.72,.052,z,.2,.025,.72,metal,false);
+   for(let k=0;k<3;k++)box(side*4.72+(k-1)*.045,.068,z,.012,.012,.62,edgeMat,false);
+  }
+  // Broken shoulder gravel clusters soften the straight road edge.
+  for(let i=0;i<18;i++){
+   const x=side*(5.15+Math.random()*1.4),z=-17+Math.random()*36;
+   const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.08+Math.random()*.13,0),gravelMat[i%3]);
+   stone.position.set(x,.055,z);stone.rotation.set(Math.random()*2,Math.random()*3,Math.random()*2);stone.scale.set(1.5,.48,.85);stone.castShadow=true;scene.add(stone);
+  }
+ }
+ // Twin worn tire paths and broken centerline paint make the approach road less sterile.
+ for(const side of [-1,1]){
+  const pts=[];for(let i=0;i<=18;i++)pts.push(new THREE.Vector3(side*2.55,.043,18-i*2));
+  const curve=new THREE.CatmullRomCurve3(pts);
+  const track=new THREE.Mesh(new THREE.TubeGeometry(curve,48,.055,5,false),trackMat);track.receiveShadow=true;scene.add(track);
+ }
+ // Shallow impact craters with raised fractured rims and scattered fragments.
+ for(const [x,z,r] of [[-6,-13,.9],[6,-5,.72],[-16,11,.62],[15,14,.82]]){
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(r,.075,7,28),darkConcrete);
+  rim.rotation.x=Math.PI/2;rim.position.set(x,.035,z);rim.scale.set(1,.72,1);rim.receiveShadow=true;scene.add(rim);
+  const scar=new THREE.Mesh(new THREE.CircleGeometry(r*.83,24),edgeMat);scar.rotation.x=-Math.PI/2;scar.position.set(x,.018,z);scar.receiveShadow=true;scene.add(scar);
+  for(let n=0;n<7;n++){
+   const shard=new THREE.Mesh(new THREE.DodecahedronGeometry(.07+(n%3)*.035,0),gravelMat[n%3]);
+   const a=n*Math.PI*2/7;shard.position.set(x+Math.cos(a)*r*1.18,.08,z+Math.sin(a)*r*.82);shard.rotation.set(a,.4,a*.7);shard.castShadow=true;scene.add(shard);
+  }
+ }
+}
 // Reinforced wall panels, vents and exposed support beams.
 for(const [x,z,w] of [[-13,-9,15],[12,-11,13],[0,-22,24]]){for(let xx=x-w*.42;xx<x+w*.45;xx+=3.8){box(xx,3.2,z-.12,.16,6.1,.22,metal);box(xx+.18,1.15,z-.25,.42,.16,.08,warning,false)}}
 // Detailed supply pallets and stacked military crates.
@@ -607,6 +641,23 @@ function makeEnemy(x,z,type='rifle'){
  p(new THREE.BoxGeometry(.08,.04,.025),metal,0,1.12,.337);
  p(new THREE.BoxGeometry(.13,.2,.1),gear,-.29,1.43,-.015);
  p(new THREE.CylinderGeometry(.012,.012,.32,8),metal,-.29,1.65,-.03,0,0);
+ // Additional soft-profile field kit breaks the remaining blocky silhouette.
+ const pack=p(new THREE.CapsuleGeometry(.16,.34,6,12),gear,0,1.38,-.255);pack.scale.set(1.05,1.08,.72);
+ p(new THREE.BoxGeometry(.25,.055,.12),cloth,0,1.57,-.22);
+ for(const side of [-1,1]){
+  p(new THREE.CapsuleGeometry(.055,.2,5,10),cloth,side*.205,1.35,-.17,0,side*.08);
+  p(new THREE.BoxGeometry(.105,.19,.09),gear,side*.235,1.02,.015,0,side*.12);
+  p(new THREE.BoxGeometry(.13,.09,.11),metal,side*.235,.96,.07);
+  p(new THREE.SphereGeometry(.085,12,10),rubber,side*.43,1.0,.075);
+  // Reinforced boot toe and heel tread, visible at ground level.
+  p(new THREE.BoxGeometry(.19,.055,.29),gear,side*.16,.045,.085);
+ }
+ // Chest radio screen, antenna and a curved cable routed to the shoulder.
+ p(new THREE.BoxGeometry(.105,.16,.065),gear,-.285,1.53,.245);
+ p(new THREE.BoxGeometry(.07,.055,.012),glassLens,-.285,1.57,.282);
+ p(new THREE.CylinderGeometry(.009,.014,.24,8),metal,-.32,1.75,.19,0,0,-.12);
+ const radioCable=new THREE.CatmullRomCurve3([new THREE.Vector3(-.29,1.48,.28),new THREE.Vector3(-.36,1.58,.22),new THREE.Vector3(-.35,1.72,.12),new THREE.Vector3(-.3,1.79,.03)]);
+ const cableMesh=new THREE.Mesh(new THREE.TubeGeometry(radioCable,12,.012,5,false),rubber);cableMesh.castShadow=true;g.add(cableMesh);
  // Boss keeps a distinctive command marker; scouts carry a compact contrasting shoulder tab.
  if(boss)p(new THREE.BoxGeometry(.2,.08,.025),mat(0xe2a04f,.55,.25),0,1.72,.35);
  else if(scout)p(new THREE.BoxGeometry(.12,.08,.025),glassLens,.29,1.56,.12);
