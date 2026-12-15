@@ -5,7 +5,6 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerP
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 function getViewport(){const vv=window.visualViewport;return {w:Math.max(1,Math.round(vv?.width||window.innerWidth)),h:Math.max(1,Math.round(vv?.height||window.innerHeight))};}
 function resizeRenderer(){const {w,h}=getViewport();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-resizeRenderer();
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -19,6 +18,7 @@ const camera=new THREE.PerspectiveCamera(76,getViewport().w/getViewport().h,.08,
 camera.position.set(0,1.72,7);
 camera.rotation.order='YXZ';
 scene.add(camera);
+resizeRenderer();
 
 const hemi=new THREE.HemisphereLight(0xc5d8e2,0x30352e,1.35);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffdfb2,3.1);sun.position.set(-13,24,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;sun.shadow.bias=-.00035;scene.add(sun);
