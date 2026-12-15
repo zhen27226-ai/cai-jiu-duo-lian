@@ -108,7 +108,7 @@ const shellCasings=[],shellGeometry=new THREE.CylinderGeometry(.012,.012,.052,10
 const impactSparks=[],sparkGeometry=new THREE.SphereGeometry(.012,6,5),sparkMaterial=new THREE.MeshBasicMaterial({color:0xffc477});
 function spawnImpact(point){for(let i=0;i<6;i++){const spark=new THREE.Mesh(sparkGeometry,sparkMaterial);spark.position.copy(point);spark.scale.set(.65,.65,2.4);spark.userData.velocity=new THREE.Vector3((Math.random()-.5)*3,Math.random()*2.5+.35,(Math.random()-.5)*3);spark.userData.life=0;scene.add(spark);impactSparks.push(spark)}while(impactSparks.length>48){const old=impactSparks.shift();scene.remove(old)}}
 function ejectShell(){const shell=new THREE.Mesh(shellGeometry,shellMaterial);const origin=weaponRoot.localToWorld(new THREE.Vector3(.14,.025,-.16));shell.position.copy(origin);shell.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,Math.random()*Math.PI);shell.castShadow=true;scene.add(shell);const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion),forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);shell.userData.velocity=right.multiplyScalar(1.25+Math.random()*.55).add(up.multiplyScalar(.65+Math.random()*.45)).add(forward.multiplyScalar(-.25+Math.random()*.5));shell.userData.spin=new THREE.Vector3(8+Math.random()*9,5+Math.random()*8,7+Math.random()*10);shell.userData.life=0;shellCasings.push(shell);if(shellCasings.length>24){const old=shellCasings.shift();scene.remove(old)}}
-let currentGun=0,weaponMeshes=[],weaponRecoil=0,weaponKickPitch=0,weaponKickYaw=0,weaponSway=0,weaponReload=0;
+let currentGun=0,weaponMeshes=[],weaponRecoil=0,weaponKickPitch=0,weaponKickYaw=0,weaponSway=0,weaponReload=0,weaponReloadDuration=1.4;
 function clearWeapon(){for(const m of weaponMeshes){weaponRoot.remove(m);m.geometry?.dispose()}weaponMeshes=[]}
 function gunPart(geo,material,x,y,z,rx=0,ry=0,rz=0){let m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;weaponRoot.add(m);weaponMeshes.push(m);return m}
 function makeWeapon(){
@@ -241,17 +241,19 @@ makeWeapon();
 // First-person tactical arms: compact forearms terminate at the rifle's support handguard and pistol grip.
 const weaponHands=new THREE.Group();weaponRoot.add(weaponHands);weaponHands.position.set(-.035,.04,.015);
 const sleeveMat=mat(0x343f38,.9),sleeveEdge=mat(0x7d806b,.78),gloveMat=mat(0x252d29,.94),glovePad=mat(0x626d5e,.82),stitchMat=mat(0xc0ad7d,.82);
+let handBuildTarget=weaponHands;
 function handLimb(a,b,r,material){
  const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);
  const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.05,delta.length()-r*2),7,12),material);
  mesh.position.copy(start).add(end).multiplyScalar(.5);
  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
- mesh.castShadow=true;mesh.receiveShadow=true;weaponHands.add(mesh);return mesh;
+ mesh.castShadow=true;mesh.receiveShadow=true;handBuildTarget.add(mesh);return mesh;
 }
 function handPart(geo,material,pos,scale,rotation=0){
- const mesh=new THREE.Mesh(geo,material);mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.z=rotation;mesh.castShadow=true;mesh.receiveShadow=true;weaponHands.add(mesh);return mesh;
+ const mesh=new THREE.Mesh(geo,material);mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.z=rotation;mesh.castShadow=true;mesh.receiveShadow=true;handBuildTarget.add(mesh);return mesh;
 }
-// Left support hand: moved onto the camera-facing side of the forward handguard.
+// Left support hand: independently grouped so it can reach the magazine during reload.
+const supportHandGroup=new THREE.Group();weaponHands.add(supportHandGroup);handBuildTarget=supportHandGroup;
 handLimb([.62,-.72,-.22],[.15,-.20,-.43],.064,sleeveMat);
 handPart(new THREE.TorusGeometry(.067,.011,8,20),sleeveEdge,[.15,-.205,-.405],[1,1,1],-.42);
 handPart(new THREE.SphereGeometry(1,20,16),gloveMat,[.13,-.15,-.435],[.105,.075,.12],-.12);
@@ -261,7 +263,8 @@ for(let i=0;i<4;i++){
  handPart(new THREE.CapsuleGeometry(.016,.075,4,9),gloveMat,[x,-.205,-.355],[1,1,1],Math.PI/2);
  handPart(new THREE.BoxGeometry(.025,.012,.025),glovePad,[x,-.188,-.395],[1,1,1],-.08);
 }
-// Right firing hand: wraps the camera-facing side of the pistol grip.
+// Right firing hand: remains anchored to the pistol grip while the support hand reloads.
+handBuildTarget=weaponHands;
 handLimb([.59,-.74,.40],[.075,-.20,.075],.064,sleeveMat);
 handPart(new THREE.TorusGeometry(.067,.011,8,20),sleeveEdge,[.075,-.21,.095],[1,1,1],.48);
 handPart(new THREE.SphereGeometry(1,20,16),gloveMat,[.045,-.15,.065],[.105,.078,.105],.12);
@@ -434,7 +437,7 @@ function shoot(){if(!playing||reloading||performance.now()-lastShot<([170,650,24
 }
 function nextWave(){if(wave>=5){end(true,'你守住了阵地。总击杀 '+kills+'，得分 '+score);return}wave++;setTimeout(()=>{if(!playing)return;spawnWave(4+wave*2);showMessage('第 '+wave+' 波敌军来袭！')},1300)}
 function end(win,msg){playing=false;document.querySelector('#endTitle').textContent=win?'任务完成':'任务失败';document.querySelector('#endText').textContent=msg;document.querySelector('#end').classList.remove('hidden')}
-function reloadGun(){if(!playing||reloading||ammo===[30,6,30,5][currentGun])return;reloading=true;weaponReload=1;playReloadSound();showMessage('正在更换弹匣…');setTimeout(()=>{ammo=[30,6,30,5][currentGun];reloading=false;updateHUD()},[1300,1800,1500,2100][currentGun])}
+function reloadGun(){if(!playing||reloading||ammo===[30,6,30,5][currentGun])return;reloading=true;weaponReloadDuration=[1.3,1.8,1.5,2.1][currentGun];weaponReload=weaponReloadDuration;playReloadSound();showMessage('正在更换弹匣…');setTimeout(()=>{ammo=[30,6,30,5][currentGun];reloading=false;updateHUD()},weaponReloadDuration*1000)}
 function switchGun(){if(aiming)setAiming(false);currentGun=(currentGun+1)%4;ammo=[30,6,30,5][currentGun];makeWeapon();updateHUD();showMessage(document.querySelector('#gun').textContent)}
 function interact(){if(!playing||training)return;const p=new THREE.Vector3(camera.position.x,0,camera.position.z);if(secretStep===2&&p.distanceTo(new THREE.Vector3(0,0,-18))<4){radioHits++;showMessage('无线电交互 '+radioHits+'/3');if(radioHits>=3){secretStep=3;showMessage('返回出生点，输入隐藏暗号 6666')}}else if(secretStep===3&&p.distanceTo(new THREE.Vector3(0,0,7))<3){let code=prompt('输入隐藏暗号');if(code==='6666'){secretStep=4;makeEnemy(0,-13,'renpengcheng');showMessage('隐藏关卡启动：任鹏程出现！')}}}
 function makeQuestProps(){const barrel=new THREE.Group();barrel.position.set(-9,0,4.5);barrel.userData.kind='barrel';const body=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,1.4,24),rust);body.position.y=.7;body.castShadow=true;barrel.add(body);for(const y of [.25,1.12]){const ring=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.08,24),metal);ring.position.y=y;barrel.add(ring)}scene.add(barrel);questObjects.push(barrel);const radio=new THREE.Group();radio.position.set(0,0,-18);radio.userData.kind='radio';const unit=new THREE.Mesh(new THREE.BoxGeometry(1.1,.65,.7),metal);unit.position.y=.65;unit.castShadow=true;radio.add(unit);const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.8,8),brass);antenna.position.set(.35,1.35,0);antenna.rotation.z=-.18;radio.add(antenna);scene.add(radio);questObjects.push(radio)}
@@ -448,13 +451,22 @@ function enemyShot(e){
  if(Math.random()<chance){health-=e.type==='heavy'?8:e.type==='scout'?4:6;damage=.22;updateHUD();if(health<=0)end(false,'你被敌军火力击倒。得分 '+score)}
 }
 function animate(t){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),time=t*.001;
- weaponRecoil=Math.max(0,weaponRecoil-dt*.72);weaponKickPitch*=Math.exp(-dt*10);weaponKickYaw*=Math.exp(-dt*12);weaponReload=Math.max(0,weaponReload-dt*.72);weaponSway+=(Math.hypot(move.f,move.s)>.05?dt*7:dt*2);const weaponTarget=aiming?weaponAimPosition:weaponHipPosition;weaponRoot.position.x+=(weaponTarget.x+Math.sin(weaponSway)*.006*(aiming?0.25:1)-weaponRoot.position.x)*(1-Math.exp(-dt*13));weaponRoot.position.y+=(weaponTarget.y+Math.abs(Math.cos(weaponSway))*.004*(aiming?0.2:1)-weaponReload*.13-weaponRoot.position.y)*(1-Math.exp(-dt*13));weaponRoot.position.z+=(weaponTarget.z+weaponRecoil-weaponRoot.position.z)*(1-Math.exp(-dt*20));weaponRoot.rotation.x+=(weaponKickPitch+Math.sin(weaponSway)*.004*(aiming?.25:1)-weaponRoot.rotation.x)*(1-Math.exp(-dt*24));weaponRoot.rotation.y+=(weaponKickYaw+Math.sin(weaponSway*.5)*.003*(aiming?.2:1)-weaponRoot.rotation.y)*(1-Math.exp(-dt*20));
+ weaponRecoil=Math.max(0,weaponRecoil-dt*.72);weaponKickPitch*=Math.exp(-dt*10);weaponKickYaw*=Math.exp(-dt*12);weaponReload=Math.max(0,weaponReload-dt);weaponSway+=(Math.hypot(move.f,move.s)>.05?dt*7:dt*2);const weaponTarget=aiming?weaponAimPosition:weaponHipPosition;weaponRoot.position.x+=(weaponTarget.x+Math.sin(weaponSway)*.006*(aiming?0.25:1)-weaponRoot.position.x)*(1-Math.exp(-dt*13));weaponRoot.position.y+=(weaponTarget.y+Math.abs(Math.cos(weaponSway))*.004*(aiming?0.2:1)-(weaponReload/weaponReloadDuration)*.13-weaponRoot.position.y)*(1-Math.exp(-dt*13));weaponRoot.position.z+=(weaponTarget.z+weaponRecoil-weaponRoot.position.z)*(1-Math.exp(-dt*20));weaponRoot.rotation.x+=(weaponKickPitch+Math.sin(weaponSway)*.004*(aiming?.25:1)-weaponRoot.rotation.x)*(1-Math.exp(-dt*24));weaponRoot.rotation.y+=(weaponKickYaw+Math.sin(weaponSway*.5)*.003*(aiming?.2:1)-weaponRoot.rotation.y)*(1-Math.exp(-dt*20));
   // Hands follow the weapon during aim, recoil and reload; add a restrained reload handling gesture.
-  const reloadPulse=weaponReload>0?Math.sin((1-weaponReload)*Math.PI):0;
-  const handReloadY=-weaponReload*.045+reloadPulse*.018;
+  const reloadProgress=1-weaponReload/weaponReloadDuration;
+  const reloadPulse=weaponReload>0?Math.sin(reloadProgress*Math.PI):0;
+  const handReloadY=-(weaponReload/weaponReloadDuration)*.045+reloadPulse*.018;
   weaponHands.position.y+=(.04+handReloadY-weaponHands.position.y)*(1-Math.exp(-dt*14));
-  weaponHands.rotation.x+=(weaponReload*.12-weaponHands.rotation.x)*(1-Math.exp(-dt*12));
+  weaponHands.rotation.x+=((weaponReload/weaponReloadDuration)*.12-weaponHands.rotation.x)*(1-Math.exp(-dt*12));
   weaponHands.rotation.z+=((aiming?-.018:0)+reloadPulse*.025-weaponHands.rotation.z)*(1-Math.exp(-dt*12));
+  // The support hand leaves the handguard, reaches the magazine well, pauses, then returns to its grip.
+  const reachIn=Math.max(0,Math.min(1,(reloadProgress-.10)/.22));
+  const returnOut=Math.max(0,Math.min(1,(.94-reloadProgress)/.22));
+  const reach=weaponReload>0?Math.min(reachIn,returnOut):0;
+  supportHandGroup.position.x+=(-.105*reach-supportHandGroup.position.x)*(1-Math.exp(-dt*16));
+  supportHandGroup.position.y+=(-.075*reach-supportHandGroup.position.y)*(1-Math.exp(-dt*16));
+  supportHandGroup.position.z+=(.315*reach-supportHandGroup.position.z)*(1-Math.exp(-dt*16));
+  supportHandGroup.rotation.z+=(-.22*reach-supportHandGroup.rotation.z)*(1-Math.exp(-dt*16));
  if(playing){if(fireLoop)shoot();const inputLen=Math.hypot(move.f,move.s),inputScale=Math.min(1,inputLen),normF=inputLen>1?move.f/inputLen:move.f,normS=inputLen>1?move.s/inputLen:move.s,speed=(crouching?2.7:keysRun?6.5:4.3)*dt*inputScale;let dx=(-Math.sin(yaw)*normF+Math.cos(yaw)*normS)*speed,dz=(-Math.cos(yaw)*normF+Math.sin(yaw)*normS)*speed;if(!blocked(camera.position.x+dx,camera.position.z))camera.position.x+=dx;if(!blocked(camera.position.x,camera.position.z+dz))camera.position.z+=dz;walkT+=dt*inputScale*7;if(jumpVelocity!==0){playerY+=jumpVelocity*dt;jumpVelocity-=14*dt;if(playerY<=1.72){playerY=1.72;jumpVelocity=0}}else{const targetY=crouching?1.08:1.72;playerY+=(targetY-playerY)*(1-Math.exp(-dt*18))}camera.position.y=playerY+Math.sin(walkT)*.022*inputScale*(playerY<1.5?0:1);camera.rotation.set(pitch,yaw,0);
  for(const e of enemies){const g=e.group;if(!e.alive){if(e.dead){e.deathTimer=Math.min(1,e.deathTimer+dt);const k=e.deathTimer;g.rotation.z=e.deathSide*Math.min(1.35,k*2.4);g.rotation.x=-Math.min(.28,k*.5);g.position.y=-.48*(k*k);if(k>=1){scene.remove(g);e.dead=false}}continue}const dx=camera.position.x-g.position.x,dz=camera.position.z-g.position.z,dist=Math.hypot(dx,dz);e.phase+=dt*(dist>2.2?7:2.2);g.rotation.y=Math.atan2(dx,dz);g.position.y=Math.abs(Math.sin(e.phase))*(dist>2.2?.045:.012);if(e.hit>0){e.hit=Math.max(0,e.hit-dt);const hitPower=e.hitZone==='head'?.2:e.hitZone==='limb'?.055:.11;g.rotation.x=-Math.sin(e.hit/.12*Math.PI)*hitPower}else g.rotation.x=0;
  const moving=e.type!=='training'&&dist>2.2;e.walkBlend??=0;e.walkBlend+=((moving?1:0)-e.walkBlend)*(1-Math.exp(-dt*7));
