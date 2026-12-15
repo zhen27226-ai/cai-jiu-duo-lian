@@ -286,7 +286,7 @@ function makeEnemy(x,z,type='rifle'){
  const hpbg=p(new THREE.PlaneGeometry(boss?1.5:1,.09),new THREE.MeshBasicMaterial({color:0x160c0b,side:THREE.DoubleSide}),0,2.5,0);
  const hpfill=p(new THREE.PlaneGeometry(boss?1.5:1,.07),new THREE.MeshBasicMaterial({color:boss?0xffa23b:0xe05a45,side:THREE.DoubleSide}),0,2.5,.006);
  const max=boss?666:heavy?170:scout?62:100;
- const obj={group:g,type,hp:max,max,armL,armR,legL,legR,hpfill,phase:Math.random()*6,attack:1.2+Math.random()*1.8,hit:0,alive:true};enemies.push(obj);return obj;
+ const obj={group:g,type,hp:max,max,armL,armR,legL,legR,hpfill,phase:Math.random()*6,attack:1.2+Math.random()*1.8,hit:0,dodgeTimer:0,strafeTimer:.5+Math.random()*1.4,strafeDirection:Math.random()<.5?-1:1,alive:true};enemies.push(obj);return obj;
 }
 function clearEnemies(){for(const e of enemies)scene.remove(e.group);enemies.length=0}
 function spawnWave(n){clearEnemies();for(let i=0;i<n;i++){let x,z,tries=0;do{x=(Math.random()-.5)*34;z=-18+Math.random()*34;tries++}while((Math.hypot(x-camera.position.x,z-camera.position.z)<8||Math.abs(x)<3&&z>0)&&tries<80);let t=Math.random();makeEnemy(x,z,t<.2?'scout':t<.42?'heavy':'rifle')}updateHUD()}
@@ -310,7 +310,7 @@ function setAiming(value){aiming=!!value;document.body.classList.toggle('aiming'
 function shoot(){if(!playing||reloading||performance.now()-lastShot<([170,650,240,920][currentGun]))return;if(ammo<=0){showMessage('弹匣已空，换弹！');return}lastShot=performance.now();ammo--;flash=.09;playShotSound([1,.85,.95,1.15][currentGun]);const recoil=[.012,.045,.025,.065][currentGun];pitch=Math.max(-1.25,Math.min(1.25,pitch+(cameraShakeEnabled?(Math.random()-.5)*recoil:0)));weaponRecoil=Math.min(.14,weaponRecoil+recoil*2.4);updateHUD();document.querySelector('#muzzle').classList.add('on');setTimeout(()=>document.querySelector('#muzzle').classList.remove('on'),65);
  const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);ray.far=70;
  const targets=[...enemies.filter(e=>e.alive).map(e=>e.group),...questObjects];const hits=ray.intersectObjects(targets,true);const playerShotRay=new THREE.Ray(camera.position.clone(),ray.ray.direction.clone());const firstTargetDistance=hits.length?hits[0].distance:Infinity;const blockedByCover=colliders.some(b=>{const point=playerShotRay.intersectBox(b,new THREE.Vector3());return point!==null&&point.distanceTo(camera.position)<firstTargetDistance-.05});
- if(hits.length&&!blockedByCover){let root=hits[0].object;while(root.parent&&!enemies.some(e=>e.group===root)&&!questObjects.includes(root))root=root.parent;let e=enemies.find(e=>e.group===root);if(e){const dmg=[42,85,50,180][currentGun];e.hp-=dmg;e.hit=.12;e.hpfill.scale.x=Math.max(0,e.hp/e.max);score+=5;if(e.hp<=0){e.alive=false;scene.remove(e.group);kills++;score+=e.type==='renpengcheng'?500:100;showMessage(e.type==='renpengcheng'?'任鹏程已击败！隐藏任务完成！':'目标清除');if(e.type==='renpengcheng'){end(true,'隐藏任务完成：任鹏程已被击败')}else if(!training&&enemies.every(x=>!x.alive)){if(wave===1){secretStep=1;showMessage('第一波结束：战场上有红色燃料桶，试着击中它三次')}nextWave() }else if(training&&enemies.every(x=>!x.alive)){for(const p of [[-6,-7],[0,-10],[6,-7],[0,1]])makeTarget(p[0],p[1]);showMessage('靶子已重置，继续练习')}}}
+ if(hits.length&&!blockedByCover){let root=hits[0].object;while(root.parent&&!enemies.some(e=>e.group===root)&&!questObjects.includes(root))root=root.parent;let e=enemies.find(e=>e.group===root);if(e){const dmg=[42,85,50,180][currentGun];e.hp-=dmg;e.hit=.12;e.dodgeTimer=.24;e.hpfill.scale.x=Math.max(0,e.hp/e.max);score+=5;if(e.hp<=0){e.alive=false;scene.remove(e.group);kills++;score+=e.type==='renpengcheng'?500:100;showMessage(e.type==='renpengcheng'?'任鹏程已击败！隐藏任务完成！':'目标清除');if(e.type==='renpengcheng'){end(true,'隐藏任务完成：任鹏程已被击败')}else if(!training&&enemies.every(x=>!x.alive)){if(wave===1){secretStep=1;showMessage('第一波结束：战场上有红色燃料桶，试着击中它三次')}nextWave() }else if(training&&enemies.every(x=>!x.alive)){for(const p of [[-6,-7],[0,-10],[6,-7],[0,1]])makeTarget(p[0],p[1]);showMessage('靶子已重置，继续练习')}}}
  else if(questObjects.includes(root)){if(training&&root.userData.trainingTarget){scene.remove(root);questObjects.splice(questObjects.indexOf(root),1);if(!questObjects.some(o=>o.userData.trainingTarget)){for(const p of [[-6,-7],[0,-10],[6,-7],[0,1]])makeTarget(p[0],p[1]);showMessage('靶场已重置，继续练习')}}else if(!training&&secretStep===1&&root.userData.kind==='barrel'){barrelHits++;root.scale.setScalar(1+barrelHits*.06);showMessage('燃料桶命中 '+barrelHits+'/3');if(barrelHits>=3){secretStep=2;showMessage('无线电信号出现：找到无线电并互动三次')}}}
  }
 }
@@ -335,7 +335,13 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min(clock.getDe
  for(const e of enemies){if(!e.alive)continue;const g=e.group,dx=camera.position.x-g.position.x,dz=camera.position.z-g.position.z,dist=Math.hypot(dx,dz);e.phase+=dt*(dist>2.2?7:2.2);g.rotation.y=Math.atan2(dx,dz);g.position.y=Math.abs(Math.sin(e.phase))*(dist>2.2?.045:.012);if(e.hit>0){e.hit=Math.max(0,e.hit-dt);g.rotation.x=-Math.sin(e.hit/0.12*Math.PI)*.09}else g.rotation.x=0;
  if(e.type!=='training'&&dist>2.2){
    const preferred=e.type==='scout'?7:e.type==='heavy'?5:9;
-   if(dist>preferred){let sp=(e.type==='heavy'?1.15:e.type==='scout'?2.65:1.65)*dt;let nx=g.position.x+dx/dist*sp,nz=g.position.z+dz/dist*sp;if(!blocked(nx,nz)){g.position.x=nx;g.position.z=nz}}
+   const baseSpeed=e.type==='heavy'?1.15:e.type==='scout'?2.65:1.65;
+   e.strafeTimer-=dt;if(e.strafeTimer<=0){e.strafeDirection*=-1;e.strafeTimer=.65+Math.random()*1.15}
+   let mx=0,mz=0;
+   if(e.dodgeTimer>0){e.dodgeTimer=Math.max(0,e.dodgeTimer-dt);const side=e.strafeDirection*baseSpeed*1.8*dt;mx=(dz/dist)*side;mz=(-dx/dist)*side}
+   else if(dist>preferred){const sp=baseSpeed*dt;mx=dx/dist*sp;mz=dz/dist*sp}
+   else if(dist>preferred*.72){const side=e.strafeDirection*baseSpeed*.62*dt;mx=(dz/dist)*side;mz=(-dx/dist)*side}
+   if(mx||mz){const nx=g.position.x+mx,nz=g.position.z+mz;if(!blocked(nx,nz)){g.position.x=nx;g.position.z=nz}else{e.strafeDirection*=-1}}
    e.attack-=dt;
    if(dist<30&&e.attack<=0){enemyShot(e);e.attack=e.type==='scout'?1.35:e.type==='heavy'?2.4:1.9}
    e.legL.rotation.x=Math.sin(e.phase)*.48;e.legR.rotation.x=-Math.sin(e.phase)*.48;e.armL.rotation.x=-.35-Math.sin(e.phase)*.16;e.armR.rotation.x=-.48+Math.sin(e.phase)*.12;
