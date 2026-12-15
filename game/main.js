@@ -62,6 +62,25 @@ function building(x,z,w,h,d,seed=0){
  box(x-w*.28,1.15,z-d/2-.075,1.25,2.3,.12,wood,false);
  box(x-w*.28,1.15,z-d/2-.15,.08,2.3,.06,metal,false);
  for(let vent=0;vent<4;vent++)box(x+w*.28+(vent%2)*.48,h*.72+Math.floor(vent/2)*.22,z-d/2-.09,.34,.07,.08,metal,false);
+ // Exterior utility details: air-conditioning housings, drain pipes and cable junctions.
+ for(let xx=-w*.32;xx<w*.34;xx+=Math.max(3.4,w*.28)){
+  const ux=x+xx,uy=Math.min(h-1.15,2.35);
+  box(ux,uy,z-d/2-.22,.82,.48,.32,darkConcrete,false);
+  box(ux,uy-.02,z-d/2-.395,.62,.25,.035,metal,false);
+  for(let fin=0;fin<5;fin++)box(ux-.23+fin*.115,uy-.02,z-d/2-.42,.018,.19,.018,glass,false);
+  box(ux,uy-.29,z-d/2-.24,.92,.055,.38,metal,false);
+  for(const side of [-1,1])box(ux+side*.49,uy,z-d/2-.23,.055,.55,.055,metal,false);
+ }
+ for(const side of [-1,1]){
+  const px=x+side*(w*.47);
+  cylinder(px,.5,z-d/2-.18,.045,.045,h-1,metal,8);
+  for(let y=1;y<h-1;y+=2.1)box(px,y,z-d/2-.22,.17,.07,.12,rust,false);
+ }
+ // Facade-mounted warning placards and reinforced corner plates.
+ for(const side of [-1,1]){
+  box(x+side*(w*.44),2.35,z-d/2-.13,.34,.48,.035,warning,false);
+  box(x+side*(w*.44),2.35,z-d/2-.155,.24,.34,.018,darkConcrete,false);
+ }
 }
 building(-13,-12,15,10,5);building(12,-14,13,13,6);building(-20,5,7,7,9);building(19,7,9,8,8);building(0,-25,24,15,4);
 // Rooftop parapets, service ducts, wall-mounted HVAC housings and protective cages.
