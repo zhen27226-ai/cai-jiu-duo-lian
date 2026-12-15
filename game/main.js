@@ -155,12 +155,24 @@ function makeWeapon(){
   reloadMagazineGroup=new THREE.Group();weaponRoot.add(reloadMagazineGroup);
   const magBox=(ma,x,y,z,w,h,d,rz=0)=>{const part=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ma);part.position.set(x,y,z);part.rotation.z=rz;part.castShadow=true;part.receiveShadow=true;reloadMagazineGroup.add(part)};
   if(m4){
+   // Layered magazine shell, raised ribs, witness slots and reinforced floorplate.
    magBox(polymer,0,-.25,-.08,.105,.29,.14,-.09);
-   magBox(dark,0,-.4,-.09,.11,.025,.15,-.09);
-   for(let i=0;i<4;i++)magBox(edge,.056,-.22-i*.045,-.08,.008,.012,.09);
+   magBox(dark,0,-.4,-.09,.115,.028,.155,-.09);
+   magBox(edge,0,-.105,-.08,.11,.018,.145,-.09);
+   for(let i=0;i<5;i++){
+    magBox(dark,0,-.17-i*.043,-.006,.092,.009,.008,-.09);
+    magBox(edge,.056,-.20-i*.042,-.08,.008,.012,.095);
+   }
+   for(let i=0;i<3;i++)magBox(dark,.054,-.18-i*.075,-.145,.006,.025,.012,-.09);
   }else if(ak){
-   for(let i=0;i<5;i++)magBox(woodMat,0,-.23-i*.027,-.08-i*.022,.115,.075,.105,-.17);
-   magBox(dark,0,-.36,-.18,.12,.025,.11,-.17);
+   // Angled overlapping plates suggest the characteristic curved magazine profile.
+   for(let i=0;i<5;i++){
+    const z=-.08-i*.022,y=-.23-i*.027;
+    magBox(woodMat,0,y,z,.115,.075,.105,-.17);
+    magBox(edge,.059,y,z,.008,.045,.075,-.17);
+   }
+   magBox(dark,0,-.36,-.18,.125,.028,.115,-.17);
+   magBox(edge,0,-.12,-.045,.12,.018,.12,-.17);
   }else{
    magBox(polymer,0,-.23,-.08,.11,.27,.14);
    magBox(dark,0,-.37,-.08,.12,.025,.15);
@@ -484,6 +496,8 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min(clock.getDe
   supportHandGroup.position.y+=(-.075*reach-supportHandGroup.position.y)*(1-Math.exp(-dt*16));
   supportHandGroup.position.z+=(.315*reach-supportHandGroup.position.z)*(1-Math.exp(-dt*16));
   supportHandGroup.rotation.z+=(-.22*reach-supportHandGroup.rotation.z)*(1-Math.exp(-dt*16));
+  supportHandGroup.rotation.x+=(-.16*reach-supportHandGroup.rotation.x)*(1-Math.exp(-dt*16));
+  supportHandGroup.rotation.y+=(-.10*reach-supportHandGroup.rotation.y)*(1-Math.exp(-dt*16));
  if(playing){if(fireLoop)shoot();const inputLen=Math.hypot(move.f,move.s),inputScale=Math.min(1,inputLen),normF=inputLen>1?move.f/inputLen:move.f,normS=inputLen>1?move.s/inputLen:move.s,speed=(crouching?2.7:keysRun?6.5:4.3)*dt*inputScale;let dx=(-Math.sin(yaw)*normF+Math.cos(yaw)*normS)*speed,dz=(-Math.cos(yaw)*normF+Math.sin(yaw)*normS)*speed;if(!blocked(camera.position.x+dx,camera.position.z))camera.position.x+=dx;if(!blocked(camera.position.x,camera.position.z+dz))camera.position.z+=dz;walkT+=dt*inputScale*7;if(jumpVelocity!==0){playerY+=jumpVelocity*dt;jumpVelocity-=14*dt;if(playerY<=1.72){playerY=1.72;jumpVelocity=0}}else{const targetY=crouching?1.08:1.72;playerY+=(targetY-playerY)*(1-Math.exp(-dt*18))}camera.position.y=playerY+Math.sin(walkT)*.022*inputScale*(playerY<1.5?0:1);camera.rotation.set(pitch,yaw,0);
  for(const e of enemies){const g=e.group;if(!e.alive){if(e.dead){e.deathTimer=Math.min(1,e.deathTimer+dt);const k=e.deathTimer;g.rotation.z=e.deathSide*Math.min(1.35,k*2.4);g.rotation.x=-Math.min(.28,k*.5);g.position.y=-.48*(k*k);if(k>=1){scene.remove(g);e.dead=false}}continue}const dx=camera.position.x-g.position.x,dz=camera.position.z-g.position.z,dist=Math.hypot(dx,dz);e.phase+=dt*(dist>2.2?7:2.2);g.rotation.y=Math.atan2(dx,dz);g.position.y=Math.abs(Math.sin(e.phase))*(dist>2.2?.045:.012);if(e.hit>0){e.hit=Math.max(0,e.hit-dt);const hitPower=e.hitZone==='head'?.2:e.hitZone==='limb'?.055:.11;g.rotation.x=-Math.sin(e.hit/.12*Math.PI)*hitPower}else g.rotation.x=0;
  const moving=e.type!=='training'&&dist>2.2;e.walkBlend??=0;e.walkBlend+=((moving?1:0)-e.walkBlend)*(1-Math.exp(-dt*7));
