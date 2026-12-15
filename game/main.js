@@ -344,8 +344,8 @@ let keysRun=false;
 const held={};function bindHold(id,fn){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();fn(true);el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,e=>{fn(false)}))}
 // Analog 360-degree movement stick with pointer capture and a central dead zone.
 const joystick=document.getElementById('joystick'),stickKnob=document.getElementById('stickKnob');let stickPointer=null;
-function updateStick(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,limit=r.width*.31;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy);if(len>limit){dx=dx/len*limit;dy=dy/len*limit}const nx=dx/limit,ny=dy/limit,mag=Math.hypot(nx,ny);if(mag<.13){move.f=0;move.s=0}else{move.s=nx;move.f=-ny}stickKnob.style.transform='translate('+dx+'px,'+dy+'px)'}
-function resetStick(){stickPointer=null;move.f=0;move.s=0;stickKnob.style.transform='translate(0,0)'}
+function updateStick(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,limit=r.width*.31;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy);if(len>limit){dx=dx/len*limit;dy=dy/len*limit}const nx=dx/limit,ny=dy/limit,mag=Math.hypot(nx,ny);if(mag<.13){move.f=0;move.s=0;keysRun=false}else{move.s=nx;move.f=-ny;keysRun=mag>.92}stickKnob.style.transform='translate('+dx+'px,'+dy+'px)'}
+function resetStick(){stickPointer=null;move.f=0;move.s=0;keysRun=false;stickKnob.style.transform='translate(0,0)'}
 joystick.addEventListener('pointerdown',e=>{if(!playing)return;e.preventDefault();stickPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);updateStick(e)});
 joystick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)updateStick(e)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joystick.addEventListener(ev,e=>{if(e.pointerId===stickPointer)resetStick()}));
