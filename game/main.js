@@ -228,9 +228,8 @@ function makeWeapon(){
 makeWeapon();
 
 // First-person tactical arms: compact forearms terminate at the rifle's support handguard and pistol grip.
-const weaponHands=new THREE.Group();
-weaponRoot.add(weaponHands);
-const sleeveMat=mat(0x343f39,.92),sleeveEdge=mat(0x59614b,.88),gloveMat=mat(0x171f1d,.96),glovePad=mat(0x303a34,.9);
+const weaponHands=new THREE.Group();weaponRoot.add(weaponHands);
+const sleeveMat=mat(0x3d493d,.9),sleeveEdge=mat(0x7c8062,.82),gloveMat=mat(0x65705b,.92),glovePad=mat(0x9a9b7d,.86);
 function handLimb(a,b,r,material){
  const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);
  const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.05,delta.length()-r*2),5,10),material);
@@ -239,25 +238,25 @@ function handLimb(a,b,r,material){
  mesh.castShadow=true;weaponHands.add(mesh);return mesh;
 }
 function handPart(geo,material,pos,scale,rotation=0){
- const mesh=new THREE.Mesh(geo,material);mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.z=rotation;mesh.castShadow=true;weaponHands.add(mesh);return mesh;
+ const mesh=new THREE.Mesh(geo,material);mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.z=rotation;mesh.castShadow=true;mesh.renderOrder=3;weaponHands.add(mesh);return mesh;
 }
-// Left support arm reaches beneath the forward handguard.
-handLimb([.57,-.68,.52],[.15,-.235,-.25],.064,sleeveMat);
-handPart(new THREE.TorusGeometry(.066,.009,8,18),sleeveEdge,[.16,-.245,-.20],[1,1,1],-.55);
-handPart(new THREE.SphereGeometry(1,16,12),gloveMat,[.145,-.225,-.255],[.078,.058,.105],-.18);
-handPart(new THREE.SphereGeometry(1,12,10),glovePad,[.145,-.265,-.265],[.065,.018,.075],-.18);
-for(let i=0;i<4;i++)handPart(new THREE.CapsuleGeometry(.014,.055,3,7),gloveMat,[.095+i*.027,-.255,-.315],[1,1,1],Math.PI/2);
-// Right firing arm meets the pistol grip; keep it forward of the receiver so it remains visible.
-handLimb([-.58,-.68,.62],[-.075,-.225,.16],.064,sleeveMat);
-handPart(new THREE.TorusGeometry(.066,.009,8,18),sleeveEdge,[-.085,-.235,.20],[1,1,1],.58);
-handPart(new THREE.SphereGeometry(1,16,12),gloveMat,[-.055,-.205,.13],[.078,.065,.09],.18);
-handPart(new THREE.SphereGeometry(1,12,10),glovePad,[-.045,-.245,.105],[.065,.018,.07],.18);
-for(let i=0;i<4;i++)handPart(new THREE.CapsuleGeometry(.014,.052,3,7),gloveMat,[-.105+i*.027,-.235,.075],[1,1,1],Math.PI/2);
-// Reinforced knuckle plates and cuff tabs.
-handPart(new THREE.BoxGeometry(.095,.018,.04),glovePad,[.145,-.178,-.245],[1,1,1],-.12);
-handPart(new THREE.BoxGeometry(.095,.018,.04),glovePad,[-.055,-.16,.13],[1,1,1],.12);
-handPart(new THREE.BoxGeometry(.13,.018,.03),sleeveEdge,[.16,-.265,-.13],[1,1,1],-.55);
-handPart(new THREE.BoxGeometry(.13,.018,.03),sleeveEdge,[-.085,-.255,.27],[1,1,1],.58);
+// Support arm enters from the lower-left; the palm sits visibly beneath the forward handguard.
+handLimb([.62,-.73,.62],[.19,-.19,-.28],.072,sleeveMat);
+handPart(new THREE.TorusGeometry(.075,.012,8,18),sleeveEdge,[.19,-.20,-.19],[1,1,1],-.55);
+handPart(new THREE.SphereGeometry(1,18,14),gloveMat,[.145,-.145,-.30],[.105,.075,.115],-.18);
+handPart(new THREE.SphereGeometry(1,16,12),glovePad,[.145,-.19,-.285],[.083,.025,.09],-.18);
+for(let i=0;i<4;i++)handPart(new THREE.CapsuleGeometry(.018,.075,4,8),gloveMat,[.075+i*.037,-.19,-.365],[1,1,1],Math.PI/2);
+// Firing hand enters from lower-right and wraps around the pistol grip, on the camera-facing side.
+handLimb([-.63,-.73,.66],[-.105,-.20,.27],.072,sleeveMat);
+handPart(new THREE.TorusGeometry(.075,.012,8,18),sleeveEdge,[-.105,-.21,.31],[1,1,1],.58);
+handPart(new THREE.SphereGeometry(1,18,14),gloveMat,[-.075,-.16,.265],[.105,.082,.105],.16);
+handPart(new THREE.SphereGeometry(1,16,12),glovePad,[-.065,-.205,.245],[.085,.025,.085],.16);
+for(let i=0;i<4;i++)handPart(new THREE.CapsuleGeometry(.018,.07,4,8),gloveMat,[-.14+i*.035,-.195,.205],[1,1,1],Math.PI/2);
+// Visible reinforced knuckle strips and cuff bands.
+handPart(new THREE.BoxGeometry(.12,.022,.045),glovePad,[.145,-.105,-.285],[1,1,1],-.12);
+handPart(new THREE.BoxGeometry(.12,.022,.045),glovePad,[-.075,-.115,.255],[1,1,1],.12);
+handPart(new THREE.BoxGeometry(.15,.025,.035),sleeveEdge,[.19,-.225,-.12],[1,1,1],-.55);
+handPart(new THREE.BoxGeometry(.15,.025,.035),sleeveEdge,[-.105,-.235,.36],[1,1,1],.58);
 
 // Enemy models are actual articulated mesh groups.
 const enemies=[];
