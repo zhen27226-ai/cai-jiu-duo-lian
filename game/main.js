@@ -240,33 +240,33 @@ function handLimb(a,b,r,material){
 function handPart(geo,material,pos,scale,rotation=0){
  const mesh=new THREE.Mesh(geo,material);mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.z=rotation;mesh.castShadow=true;mesh.receiveShadow=true;weaponHands.add(mesh);return mesh;
 }
-// Left support hand: correctly aligned with the forward handguard at z=-0.47.
-handLimb([.62,-.72,-.02],[.15,-.22,-.39],.066,sleeveMat);
-handPart(new THREE.TorusGeometry(.067,.011,8,20),sleeveEdge,[.15,-.225,-.36],[1,1,1],-.42);
-handPart(new THREE.SphereGeometry(1,20,16),gloveMat,[.13,-.17,-.455],[.105,.075,.12],-.12);
-handPart(new THREE.SphereGeometry(1,16,12),glovePad,[.13,-.215,-.445],[.082,.024,.09],-.12);
+// Left support hand: moved onto the camera-facing side of the forward handguard.
+handLimb([.62,-.72,.05],[.15,-.20,-.10],.064,sleeveMat);
+handPart(new THREE.TorusGeometry(.067,.011,8,20),sleeveEdge,[.15,-.205,-.075],[1,1,1],-.42);
+handPart(new THREE.SphereGeometry(1,20,16),gloveMat,[.13,-.15,-.105],[.105,.075,.12],-.12);
+handPart(new THREE.SphereGeometry(1,16,12),glovePad,[.13,-.195,-.075],[.082,.024,.09],-.12);
 for(let i=0;i<4;i++){
  const x=.065+i*.037;
- handPart(new THREE.CapsuleGeometry(.016,.075,4,9),gloveMat,[x,-.222,-.535],[1,1,1],Math.PI/2);
- handPart(new THREE.BoxGeometry(.025,.012,.025),glovePad,[x,-.205,-.49],[1,1,1],-.08);
+ handPart(new THREE.CapsuleGeometry(.016,.075,4,9),gloveMat,[x,-.205,-.025],[1,1,1],Math.PI/2);
+ handPart(new THREE.BoxGeometry(.025,.012,.025),glovePad,[x,-.188,-.065],[1,1,1],-.08);
 }
-// Right firing hand: centered on the actual pistol grip at x=0,z=0.13.
-handLimb([.59,-.74,.58],[.075,-.22,.20],.066,sleeveMat);
-handPart(new THREE.TorusGeometry(.067,.011,8,20),sleeveEdge,[.075,-.23,.23],[1,1,1],.48);
-handPart(new THREE.SphereGeometry(1,20,16),gloveMat,[.045,-.17,.13],[.105,.078,.105],.12);
-handPart(new THREE.SphereGeometry(1,16,12),glovePad,[.05,-.215,.105],[.082,.024,.082],.12);
+// Right firing hand: wraps the camera-facing side of the pistol grip.
+handLimb([.59,-.74,.68],[.075,-.20,.30],.064,sleeveMat);
+handPart(new THREE.TorusGeometry(.067,.011,8,20),sleeveEdge,[.075,-.21,.32],[1,1,1],.48);
+handPart(new THREE.SphereGeometry(1,20,16),gloveMat,[.045,-.15,.285],[.105,.078,.105],.12);
+handPart(new THREE.SphereGeometry(1,16,12),glovePad,[.05,-.195,.31],[.082,.024,.082],.12);
 for(let i=0;i<4;i++){
  const x=-.015+i*.034;
- handPart(new THREE.CapsuleGeometry(.016,.068,4,9),gloveMat,[x,-.215,.065],[1,1,1],Math.PI/2);
- handPart(new THREE.BoxGeometry(.024,.012,.024),glovePad,[x,-.195,.095],[1,1,1],.08);
+ handPart(new THREE.CapsuleGeometry(.016,.068,4,9),gloveMat,[x,-.195,.36],[1,1,1],Math.PI/2);
+ handPart(new THREE.BoxGeometry(.024,.012,.024),glovePad,[x,-.175,.325],[1,1,1],.08);
 }
 // Reinforced knuckle guards, stitched panels, and cuff tabs.
 for(let i=0;i<3;i++){
- handPart(new THREE.BoxGeometry(.025,.009,.04),stitchMat,[.085+i*.032,-.115,-.46],[1,1,1],-.12);
- handPart(new THREE.BoxGeometry(.025,.009,.035),stitchMat,[-.005+i*.032,-.12,.13],[1,1,1],.12);
+ handPart(new THREE.BoxGeometry(.025,.009,.04),stitchMat,[.085+i*.032,-.095,-.075],[1,1,1],-.12);
+ handPart(new THREE.BoxGeometry(.025,.009,.035),stitchMat,[-.005+i*.032,-.10,.285],[1,1,1],.12);
 }
-handPart(new THREE.BoxGeometry(.13,.025,.035),sleeveEdge,[.15,-.255,-.28],[1,1,1],-.42);
-handPart(new THREE.BoxGeometry(.13,.025,.035),sleeveEdge,[.075,-.26,.34],[1,1,1],.48);
+handPart(new THREE.BoxGeometry(.13,.025,.035),sleeveEdge,[.15,-.235,.015],[1,1,1],-.42);
+handPart(new THREE.BoxGeometry(.13,.025,.035),sleeveEdge,[.075,-.24,.43],[1,1,1],.48);
 
 // Enemy models are actual articulated mesh groups.
 const enemies=[];
