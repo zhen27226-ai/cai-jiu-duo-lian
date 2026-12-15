@@ -469,13 +469,12 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min(clock.getDe
   if(reloadMagazineGroup){
    const detach=Math.max(0,Math.min(1,(reloadProgress-.24)/.16));
    const reinsert=Math.max(0,Math.min(1,(reloadProgress-.70)/.18));
-   const removed=weaponReload>0?Math.max(0,detach-reinsert):0;
-   const seat=weaponReload>0?Math.min(1,reinsert):0;
-   const magY=-.30*removed+.30*seat;
-   const magZ=.09*removed-.09*seat;
+   const removed=weaponReload>0?detach*(1-reinsert):0;
+   const magY=-.30*removed;
+   const magZ=.09*removed;
    reloadMagazineGroup.position.y+=(magY-reloadMagazineGroup.position.y)*(1-Math.exp(-dt*18));
    reloadMagazineGroup.position.z+=(magZ-reloadMagazineGroup.position.z)*(1-Math.exp(-dt*18));
-   reloadMagazineGroup.rotation.x+=((-.10*removed+.10*seat)-reloadMagazineGroup.rotation.x)*(1-Math.exp(-dt*16));
+   reloadMagazineGroup.rotation.x+=(-.10*removed-reloadMagazineGroup.rotation.x)*(1-Math.exp(-dt*16));
   }
   // The support hand leaves the handguard, reaches the magazine well, pauses, then returns to its grip.
   const reachIn=Math.max(0,Math.min(1,(reloadProgress-.10)/.22));
