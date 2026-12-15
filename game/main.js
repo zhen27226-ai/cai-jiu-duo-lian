@@ -93,6 +93,32 @@ for(let i=0;i<8;i++){let x=-20+i*5.5;const barrel=cylinder(x,.7,4.5,.48,.48,1.4,
 for(let i=0;i<7;i++){let x=-18+i*5.8;box(x,2.2,-8,.1,4.4,.1,metal);let lamp= new THREE.SpotLight(0xc9e4f1,38,34,Math.PI/7,.5,1.4);lamp.position.set(x,4.2,-8);lamp.target.position.set(x+3,0,3);scene.add(lamp,lamp.target);}
 // Burning wreck and animated flame light.
 const wreck=box(-11,.7,10,4,1.1,2.1,metal);wreck.rotation.y=.24;
+const wreckDetail=new THREE.Group();wreckDetail.position.set(-11,0,10);wreckDetail.rotation.y=.24;scene.add(wreckDetail);
+const vehiclePart=(geo,material,x,y,z,rx=0,ry=0,rz=0)=>{const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.castShadow=true;mesh.receiveShadow=true;wreckDetail.add(mesh);return mesh;};
+const tireMat=mat(0x151a1b,.98,.02),rimMat=mat(0x69716e,.38,.72),lampMat=new THREE.MeshStandardMaterial({color:0xe3c58c,emissive:0x6e4822,emissiveIntensity:.35,roughness:.28});
+for(const x of [-1.28,1.28])for(const z of [-1.08,1.08]){
+ vehiclePart(new THREE.CylinderGeometry(.43,.43,.25,20),tireMat,x,.43,z,Math.PI/2);
+ vehiclePart(new THREE.TorusGeometry(.27,.035,8,20),rimMat,x,.43,z+(z>0?.135:-.135),Math.PI/2);
+ vehiclePart(new THREE.CylinderGeometry(.17,.17,.035,16),rimMat,x,.43,z+(z>0?.145:-.145),Math.PI/2);
+ for(let lug=0;lug<6;lug++){const a=lug*Math.PI/3;vehiclePart(new THREE.SphereGeometry(.025,8,6),metal,x+Math.cos(a)*.115,.43+Math.sin(a)*.115,z+(z>0?.17:-.17));}
+}
+vehiclePart(new THREE.BoxGeometry(2.15,.88,1.72),darkConcrete,-.05,1.48,0);
+vehiclePart(new THREE.BoxGeometry(1.9,.08,1.48),metal,-.05,1.94,0);
+for(const z of [-.79,.79]){
+ vehiclePart(new THREE.BoxGeometry(1.15,.53,.045),glass,-.05,1.5,z);
+ vehiclePart(new THREE.BoxGeometry(1.25,.055,.075),metal,-.05,1.79,z);
+ vehiclePart(new THREE.BoxGeometry(.12,.08,.12),warning,.72,1.35,z);
+}
+vehiclePart(new THREE.BoxGeometry(.12,.64,1.55),glass,1.02,1.48,0,0,0,-.12);
+vehiclePart(new THREE.BoxGeometry(.13,.14,2.02),metal,2.02,.42,0);
+vehiclePart(new THREE.BoxGeometry(.09,.48,1.45),darkConcrete,2.04,.78,0);
+for(const z of [-.63,.63])vehiclePart(new THREE.BoxGeometry(.12,.24,.38),lampMat,2.08,.96,z);
+for(let k=0;k<7;k++)vehiclePart(new THREE.BoxGeometry(.025,.28,.035),metal,2.105,.69,-.34+k*.115);
+vehiclePart(new THREE.BoxGeometry(.12,.16,1.9),metal,-2.02,.4,0);
+vehiclePart(new THREE.BoxGeometry(.07,.7,.08),metal,-.9,2.25,.62,0,0,-.12);
+vehiclePart(new THREE.CylinderGeometry(.018,.025,.9,8),metal,-.9,2.72,.62,0,0,-.12);
+vehiclePart(new THREE.BoxGeometry(.24,.08,.12),warning,-.9,3.15,.62);
+
 const flameLight=new THREE.PointLight(0xff6b2e,28,13,2);flameLight.position.set(-11,2,10);scene.add(flameLight);
 for(let i=0;i<5;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(.32+i*.06,1.3+i*.25,7),new THREE.MeshBasicMaterial({color:i%2?0xff762c:0xffc05a,transparent:true,opacity:.72}));f.position.set(-12+i*.48,1.5,10);f.userData.flame=i;scene.add(f)}
 // Wire coils and poles around the perimeter.
