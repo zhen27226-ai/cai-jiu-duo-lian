@@ -251,6 +251,15 @@ for(let i=0;i<4;i++)handPart(new THREE.CapsuleGeometry(.018,.075,3,7),gloveMat,[
 handPart(new THREE.SphereGeometry(1,16,12),gloveMat,[-.115,-.115,-.435],[.105,.065,.12],.16);
 handPart(new THREE.SphereGeometry(1,12,10),glovePad,[-.115,-.153,-.435],[.085,.018,.09],.16);
 for(let i=0;i<4;i++)handPart(new THREE.CapsuleGeometry(.016,.07,3,7),gloveMat,[-.16+i*.03,-.14,-.50],[1,1,1],Math.PI/2);
+// Reinforced knuckle guards, thumb pads and cuff retention straps.
+handPart(new THREE.BoxGeometry(.12,.025,.055),glovePad,[.075,-.15,.105],[1,1,1],-.12);
+handPart(new THREE.CapsuleGeometry(.026,.075,4,8),gloveMat,[.155,-.22,.055],[1,1,1],-.68);
+handPart(new THREE.BoxGeometry(.16,.022,.035),sleeveEdge,[.16,-.255,.19],[1,1,1],-.72);
+handPart(new THREE.BoxGeometry(.15,.022,.035),sleeveEdge,[-.15,-.19,-.39],[1,1,1],.72);
+for(let i=0;i<3;i++){
+ handPart(new THREE.BoxGeometry(.018,.008,.035),glovePad,[.035+i*.035,-.164,.105],[1,1,1],-.12);
+ handPart(new THREE.BoxGeometry(.016,.008,.032),glovePad,[-.15+i*.035,-.164,-.435],[1,1,1],.12);
+}
 
 // Enemy models are actual articulated mesh groups.
 const enemies=[];
