@@ -428,6 +428,18 @@ function makeWhiteboxNPC(x,z,role){
   for(let k=0;k<2;k++){p(new THREE.BoxGeometry(.105,.13,.075),fabric,side*.19,1.19-k*.17,.345);p(new THREE.BoxGeometry(.075,.025,.012),metal,side*.19,1.22-k*.17,.387)}
  }
  p(new THREE.BoxGeometry(.12,.1,.035),metal,0,1.08,.31);
+ // Soft armor contours, stitching, radio cable and utility hardware.
+ const chestShell=p(new THREE.SphereGeometry(1,20,14),npcShade,0,1.34,.292);chestShell.scale.set(.205,.205,.052);
+ for(const side of [-1,1]){
+  p(new THREE.BoxGeometry(.028,.34,.026),trim,side*.115,1.37,.326,0,side*.12);
+  p(new THREE.BoxGeometry(.055,.045,.035),metal,side*.115,1.54,.342);
+  p(new THREE.BoxGeometry(.13,.09,.09),fabric,side*.28,.91,.12,0,side*.08);
+  p(new THREE.BoxGeometry(.11,.025,.025),metal,side*.28,.94,.17);
+ }
+ p(new THREE.TorusGeometry(.035,.009,6,14),metal,-.29,1.58,.03,Math.PI/2);
+ p(new THREE.CylinderGeometry(.012,.012,.34,8),trim,-.29,1.75,.04,0,0);
+ p(new THREE.BoxGeometry(.16,.055,.025),npcWhite,0,1.12,.305);
+ p(new THREE.BoxGeometry(.08,.04,.025),metal,0,1.12,.326);
  p(new THREE.BoxGeometry(.16,.23,.08),trim,-.29,1.48,-.01);
  p(new THREE.CylinderGeometry(.012,.012,.28,8),metal,-.29,1.72,-.02,0,0);
  // Small role marker on the upper chest.
@@ -502,6 +514,18 @@ function makeEnemy(x,z,type='rifle'){
  }
  p(new THREE.BoxGeometry(.2,.035,.025),gear,0,1.79,.12);
  p(new THREE.BoxGeometry(.14,.09,.045),metal,0,1.07,.33);
+ // Contoured front armor, shoulder webbing clips, radio cable and utility belt hardware.
+ const chestShell=p(new THREE.SphereGeometry(1,20,14),heavy?enemyMats.heavy:gear,0,1.31,.304);chestShell.scale.set(.205,.19,.055);
+ for(const side of [-1,1]){
+  p(new THREE.BoxGeometry(.027,.34,.026),gear,side*.12,1.36,.328,0,side*.13);
+  p(new THREE.BoxGeometry(.055,.045,.035),metal,side*.12,1.54,.345);
+  p(new THREE.BoxGeometry(.14,.1,.09),cloth,side*.29,.91,.13,0,side*.08);
+  p(new THREE.BoxGeometry(.12,.025,.025),metal,side*.29,.94,.18);
+ }
+ p(new THREE.TorusGeometry(.034,.009,6,14),metal,-.29,1.58,.03,Math.PI/2);
+ p(new THREE.CylinderGeometry(.012,.012,.34,8),gear,-.29,1.75,.04);
+ p(new THREE.BoxGeometry(.16,.055,.025),gear,0,1.12,.315);
+ p(new THREE.BoxGeometry(.08,.04,.025),metal,0,1.12,.337);
  p(new THREE.BoxGeometry(.13,.2,.1),gear,-.29,1.43,-.015);
  p(new THREE.CylinderGeometry(.012,.012,.32,8),metal,-.29,1.65,-.03,0,0);
  // Boss keeps a distinctive command marker; scouts carry a compact contrasting shoulder tab.
