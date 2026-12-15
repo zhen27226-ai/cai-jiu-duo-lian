@@ -348,7 +348,7 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min(clock.getDe
    if(mx||mz){const nx=g.position.x+mx,nz=g.position.z+mz;if(!blocked(nx,nz)){g.position.x=nx;g.position.z=nz}else{e.strafeDirection*=-1}}
    e.attack-=dt;
    if(dist<30&&e.attack<=0){enemyShot(e);e.attack=e.type==='scout'?1.35:e.type==='heavy'?2.4:1.9}
-   e.legL.rotation.x=Math.sin(e.phase)*.48;e.legR.rotation.x=-Math.sin(e.phase)*.48;e.armL.rotation.x=-.35-Math.sin(e.phase)*.16;e.armR.rotation.x=-.48+Math.sin(e.phase)*.12;
+   const gait=Math.sin(e.phase),counterGait=Math.cos(e.phase);e.legL.rotation.x=gait*.62;e.legR.rotation.x=-gait*.62;e.legL.rotation.z=.035*counterGait;e.legR.rotation.z=-.035*counterGait;e.armL.rotation.x=-.42-gait*.22;e.armR.rotation.x=-.52+gait*.16;e.armL.rotation.z=.045*counterGait;e.armR.rotation.z=-.035*counterGait;
  }else if(e.type!=='training'&&dist<2.4){e.attack-=dt;if(e.attack<=0){health-=e.type==='heavy'?13:7;damage=.28;e.attack=1.1;updateHUD();if(health<=0)end(false,'你被敌军击倒。得分 '+score)}}}
  }
  // subtle flames and flickering illumination
