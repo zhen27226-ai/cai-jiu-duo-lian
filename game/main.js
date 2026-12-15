@@ -124,7 +124,7 @@ function makeEnemy(x,z,type='rifle'){
  if(isBoss){limb(g,mat(0xe3a15e),.65,.12,.45,0,1.65,0);limb(g,mat(0xc33d32),.48,.08,.45,0,2.23,0)}
  const hpbg=new THREE.Mesh(new THREE.PlaneGeometry(isBoss?1.5:1,.09),new THREE.MeshBasicMaterial({color:0x160c0b,side:THREE.DoubleSide}));hpbg.position.set(0,2.5,0);g.add(hpbg);
  const hpfill=new THREE.Mesh(new THREE.PlaneGeometry(isBoss?1.5:1,.07),new THREE.MeshBasicMaterial({color:isBoss?0xffa23b:0xe05a45,side:THREE.DoubleSide}));hpfill.position.set(0,2.5,.006);g.add(hpfill);
- const e={group:g,type,hp:isBoss?666:isHeavy?170:isScout?62:100,max:isBoss?666:isHeavy?170:isScout?62:100,armL,armR,legL,legR,hpfill,phase:Math.random()*6,attack:0,hit:0,alive:true};enemies.push(e);return e;
+ const e={group:g,type,hp:isBoss?666:isHeavy?170:isScout?62:100,max:isBoss?666:isHeavy?170:isScout?62:100,armL,armR,legL,legR,hpfill,phase:Math.random()*6,attack:1.2+Math.random()*1.8,hit:0,alive:true};enemies.push(e);return e;
 }
 function clearEnemies(){for(const e of enemies)scene.remove(e.group);enemies.length=0}
 function spawnWave(n){clearEnemies();for(let i=0;i<n;i++){let x,z,tries=0;do{x=(Math.random()-.5)*34;z=-18+Math.random()*34;tries++}while((Math.hypot(x-camera.position.x,z-camera.position.z)<8||Math.abs(x)<3&&z>0)&&tries<80);let t=Math.random();makeEnemy(x,z,t<.2?'scout':t<.42?'heavy':'rifle')}updateHUD()}
@@ -152,9 +152,25 @@ function reloadGun(){if(reloading||ammo===[30,6,30,5][currentGun])return;reloadi
 function switchGun(){currentGun=(currentGun+1)%4;ammo=[30,6,30,5][currentGun];makeWeapon();updateHUD();showMessage(document.querySelector('#gun').textContent)}
 function interact(){if(!playing||training)return;const p=new THREE.Vector3(camera.position.x,0,camera.position.z);if(secretStep===2&&p.distanceTo(new THREE.Vector3(0,0,-18))<4){radioHits++;showMessage('无线电交互 '+radioHits+'/3');if(radioHits>=3){secretStep=3;showMessage('返回出生点，输入隐藏暗号 6666')}}else if(secretStep===3&&p.distanceTo(new THREE.Vector3(0,0,7))<3){let code=prompt('输入隐藏暗号');if(code==='6666'){secretStep=4;makeEnemy(0,-13,'renpengcheng');showMessage('隐藏关卡启动：任鹏程出现！')}}}
 function makeQuestProps(){const barrel=new THREE.Group();barrel.position.set(-9,0,4.5);barrel.userData.kind='barrel';const body=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,1.4,24),rust);body.position.y=.7;body.castShadow=true;barrel.add(body);for(const y of [.25,1.12]){const ring=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.08,24),metal);ring.position.y=y;barrel.add(ring)}scene.add(barrel);questObjects.push(barrel);const radio=new THREE.Group();radio.position.set(0,0,-18);radio.userData.kind='radio';const unit=new THREE.Mesh(new THREE.BoxGeometry(1.1,.65,.7),metal);unit.position.y=.65;unit.castShadow=true;radio.add(unit);const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.8,8),brass);antenna.position.set(.35,1.35,0);antenna.rotation.z=-.18;radio.add(antenna);scene.add(radio);questObjects.push(radio)}
+function enemyShot(e){
+ const origin=new THREE.Vector3(e.group.position.x,e.group.position.y+1.55,e.group.position.z);
+ const target=new THREE.Vector3(camera.position.x,camera.position.y-.12,camera.position.z);
+ const geo=new THREE.BufferGeometry().setFromPoints([origin,target]);
+ const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:e.type==='renpengcheng'?0xff4b38:0xffc27a,transparent:true,opacity:.85}));
+ scene.add(line);setTimeout(()=>{scene.remove(line);geo.dispose();line.material.dispose()},115);
+ const dist=origin.distanceTo(target),chance=Math.max(.18,.62-dist/65);
+ if(Math.random()<chance){health-=e.type==='heavy'?8:e.type==='scout'?4:6;damage=.22;updateHUD();if(health<=0)end(false,'你被敌军火力击倒。得分 '+score)}
+}
 function animate(t){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),time=t*.001;
  if(playing){if(fireLoop)shoot();const speed=(keysRun?6.5:4.3)*dt,fx=Math.sin(yaw),fz=-Math.cos(yaw);let dx=(-Math.sin(yaw)*move.f+Math.cos(yaw)*move.s)*speed,dz=(-Math.cos(yaw)*move.f+Math.sin(yaw)*move.s)*speed;if(!blocked(camera.position.x+dx,camera.position.z))camera.position.x+=dx;if(!blocked(camera.position.x,camera.position.z+dz))camera.position.z+=dz;walkT+=dt*(Math.abs(move.f)+Math.abs(move.s))*7;camera.position.y=1.72+Math.sin(walkT)*.025*(Math.abs(move.f)+Math.abs(move.s));camera.rotation.set(pitch,yaw,0);
- for(const e of enemies){if(!e.alive)continue;const g=e.group,dx=camera.position.x-g.position.x,dz=camera.position.z-g.position.z,dist=Math.hypot(dx,dz);e.phase+=dt*5;g.rotation.y=Math.atan2(dx,dz);if(e.type!=='training'&&dist>2.2){let sp=(e.type==='heavy'?1.25:e.type==='scout'?2.8:1.8)*dt;let nx=g.position.x+dx/dist*sp,nz=g.position.z+dz/dist*sp;if(!blocked(nx,nz)){g.position.x=nx;g.position.z=nz}e.legL.rotation.x=Math.sin(e.phase)*.48;e.legR.rotation.x=-Math.sin(e.phase)*.48;e.armL.rotation.x=-Math.sin(e.phase)*.22;e.armR.rotation.x=Math.sin(e.phase)*.22}else if(e.type!=='training'&&dist<2.4){e.attack-=dt;if(e.attack<=0){health-=e.type==='heavy'?13:7;damage=.28;e.attack=1.1;updateHUD();if(health<=0)end(false,'你被敌军击倒。得分 '+score)}}}
+ for(const e of enemies){if(!e.alive)continue;const g=e.group,dx=camera.position.x-g.position.x,dz=camera.position.z-g.position.z,dist=Math.hypot(dx,dz);e.phase+=dt*5;g.rotation.y=Math.atan2(dx,dz);
+ if(e.type!=='training'&&dist>2.2){
+   const preferred=e.type==='scout'?7:e.type==='heavy'?5:9;
+   if(dist>preferred){let sp=(e.type==='heavy'?1.15:e.type==='scout'?2.65:1.65)*dt;let nx=g.position.x+dx/dist*sp,nz=g.position.z+dz/dist*sp;if(!blocked(nx,nz)){g.position.x=nx;g.position.z=nz}}
+   e.attack-=dt;
+   if(dist<30&&e.attack<=0){enemyShot(e);e.attack=e.type==='scout'?1.35:e.type==='heavy'?2.4:1.9}
+   e.legL.rotation.x=Math.sin(e.phase)*.38;e.legR.rotation.x=-Math.sin(e.phase)*.38;e.armL.rotation.x=-Math.sin(e.phase)*.18;e.armR.rotation.x=Math.sin(e.phase)*.18;
+ }else if(e.type!=='training'&&dist<2.4){e.attack-=dt;if(e.attack<=0){health-=e.type==='heavy'?13:7;damage=.28;e.attack=1.1;updateHUD();if(health<=0)end(false,'你被敌军击倒。得分 '+score)}}}
  }
  // subtle flames and flickering illumination
  scene.traverse(o=>{if(o.userData.flame!==undefined){o.scale.y=.85+Math.sin(time*8+o.userData.flame)*.25;o.rotation.z=Math.sin(time*4+o.userData.flame)*.08}});
