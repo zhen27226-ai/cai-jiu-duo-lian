@@ -37,6 +37,8 @@ jobs:
           }
           EOF
           npx cap add android
+          # Force immersive landscape gameplay on Android phones.
+          sed -i 's/android:exported="true"/android:screenOrientation="landscape" android:exported="true"/' android/app/src/main/AndroidManifest.xml
           npx cap sync android
       - name: Configure Maven mirror
         run: |
