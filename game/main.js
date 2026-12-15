@@ -289,9 +289,18 @@ handPart(new THREE.SphereGeometry(1,20,16),gloveMat,[.045,-.15,.065],[.105,.078,
 handPart(new THREE.SphereGeometry(1,16,12),glovePad,[.05,-.195,.09],[.082,.024,.082],.12);
 for(let i=0;i<4;i++){
  const x=-.015+i*.034;
- handPart(new THREE.CapsuleGeometry(.016,.068,4,9),gloveMat,[x,-.195,.14],[1,1,1],Math.PI/2);
- handPart(new THREE.BoxGeometry(.024,.012,.024),glovePad,[x,-.175,.105],[1,1,1],.08);
+ const fingerY=-.195+(i===0?.012:i===3?-.006:0);
+ const fingerZ=.14-(i===0?.018:i===3?.012:0);
+ handPart(new THREE.CapsuleGeometry(.015,.052,5,10),gloveMat,[x,fingerY,fingerZ],[1,1,1],Math.PI/2);
+ handPart(new THREE.SphereGeometry(.014,10,8),gloveMat,[x+.012,fingerY,fingerZ-.025],[1,1,1]);
+ handPart(new THREE.BoxGeometry(.023,.01,.022),glovePad,[x,fingerY+.018,fingerZ-.028],[1,1,1],.08);
 }
+// Trigger finger is separated from the curled grip fingers and reaches the trigger guard.
+handPart(new THREE.CapsuleGeometry(.013,.052,5,10),gloveMat,[-.045,-.145,.025],[1,1,1],.30);
+handPart(new THREE.SphereGeometry(.014,10,8),glovePad,[-.035,-.13,.005],[1,1,1]);
+// Thumb wraps across the front edge of the pistol grip.
+handPart(new THREE.CapsuleGeometry(.018,.075,5,10),gloveMat,[.125,-.155,.105],[1,1,1],-.62);
+handPart(new THREE.SphereGeometry(.018,10,8),glovePad,[.105,-.125,.075],[1,1,1]);
 // Reinforced knuckle guards, stitched panels, and cuff tabs.
 for(let i=0;i<3;i++){
  handPart(new THREE.BoxGeometry(.025,.009,.04),stitchMat,[.085+i*.032,-.095,-.405],[1,1,1],-.12);
