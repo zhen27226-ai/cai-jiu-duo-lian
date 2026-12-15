@@ -227,6 +227,31 @@ function makeWeapon(){
 
 makeWeapon();
 
+// First-person tactical sleeves and gloves, separate from swappable weapon meshes.
+const weaponHands=new THREE.Group();
+weaponRoot.add(weaponHands);
+const sleeveMat=mat(0x343f39,.92),sleeveEdge=mat(0x59614b,.88),gloveMat=mat(0x171f1d,.96),glovePad=mat(0x303a34,.9);
+function handLimb(a,b,r,material){
+ const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);
+ const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.05,delta.length()-r*2),5,10),material);
+ mesh.position.copy(start).add(end).multiplyScalar(.5);
+ mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+ mesh.castShadow=true;weaponHands.add(mesh);return mesh;
+}
+function handPart(geo,material,pos,scale,rotation=0){
+ const mesh=new THREE.Mesh(geo,material);mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.z=rotation;mesh.castShadow=true;weaponHands.add(mesh);return mesh;
+}
+handLimb([.48,-.55,.47],[.13,-.20,.13],.085,sleeveMat);
+handLimb([-.48,-.55,-.48],[-.12,-.12,-.43],.085,sleeveMat);
+handPart(new THREE.TorusGeometry(.086,.012,8,18),sleeveEdge,[.16,-.23,.16],[1,1,1],-.72);
+handPart(new THREE.TorusGeometry(.086,.012,8,18),sleeveEdge,[-.15,-.17,-.44],[1,1,1],.72);
+handPart(new THREE.SphereGeometry(1,16,12),gloveMat,[.075,-.205,.105],[.105,.075,.105],-.2);
+handPart(new THREE.SphereGeometry(1,16,12),glovePad,[.075,-.245,.075],[.082,.026,.075],-.2);
+for(let i=0;i<4;i++)handPart(new THREE.CapsuleGeometry(.018,.075,3,7),gloveMat,[.005+i*.034,-.225,.025],[1,1,1],Math.PI/2);
+handPart(new THREE.SphereGeometry(1,16,12),gloveMat,[-.115,-.115,-.435],[.105,.065,.12],.16);
+handPart(new THREE.SphereGeometry(1,12,10),glovePad,[-.115,-.153,-.435],[.085,.018,.09],.16);
+for(let i=0;i<4;i++)handPart(new THREE.CapsuleGeometry(.016,.07,3,7),gloveMat,[-.16+i*.03,-.14,-.50],[1,1,1],Math.PI/2);
+
 // Enemy models are actual articulated mesh groups.
 const enemies=[];
 const enemyMats={skin:mat(0x9b7865),helmet:mat(0x27383a),vest:mat(0x46554b),pants:mat(0x303a38),heavy:mat(0x75694f),scout:mat(0x344c63),boss:mat(0x702e32)};
