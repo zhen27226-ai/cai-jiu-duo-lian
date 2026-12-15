@@ -27,16 +27,20 @@ const fill=new THREE.DirectionalLight(0x6f9db5,.72);fill.position.set(14,9,-18);
 const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const concrete=mat(0x59615e),darkConcrete=mat(0x303b3c),floorMat=mat(0x454d4b),sandbag=mat(0x77715c),metal=mat(0x293438,.34,.82),rust=mat(0x814431,.62,.36),glass=new THREE.MeshStandardMaterial({color:0x78949b,metalness:.58,roughness:.22}),wood=mat(0x49382d);
 function makeConcreteMap(){
- const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');
- ctx.fillStyle='#858985';ctx.fillRect(0,0,256,256);
- for(let i=0;i<5200;i++){const v=90+Math.random()*100;ctx.fillStyle='rgba('+v+','+v+','+v+','+(Math.random()*.12)+')';ctx.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*2,1+Math.random()*2)}
- const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(3,3);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+ const c=document.createElement('canvas');c.width=512;c.height=512;const ctx=c.getContext('2d');
+ ctx.fillStyle='#777d79';ctx.fillRect(0,0,512,512);
+ for(let i=0;i<18000;i++){const v=75+Math.random()*125;ctx.fillStyle='rgba('+v+','+v+','+v+','+(Math.random()*.16)+')';ctx.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*2)}
+ // Faint vertical runoff, chipped edges and hairline cracks break the flat procedural surface.
+ for(let i=0;i<42;i++){const x=Math.random()*512,y=Math.random()*512;ctx.strokeStyle='rgba(28,34,32,'+(.035+Math.random()*.06)+')';ctx.lineWidth=1+Math.random()*2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(Math.random()-.5)*10,y+18+Math.random()*95);ctx.stroke()}
+ for(let i=0;i<22;i++){let x=Math.random()*512,y=Math.random()*512;ctx.strokeStyle='rgba(28,31,29,.22)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y);for(let k=0;k<4;k++){x+=(Math.random()-.5)*15;y+=8+Math.random()*15;ctx.lineTo(x,y)}ctx.stroke()}
+ const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(3,3);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();return tex;
 }
 concrete.map=makeConcreteMap();concrete.needsUpdate=true;
 darkConcrete.map=concrete.map;darkConcrete.needsUpdate=true;
 floorMat.map=concrete.map;floorMat.needsUpdate=true;
+const asphaltMap=(()=>{const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');x.fillStyle='#343b3b';x.fillRect(0,0,512,512);for(let i=0;i<15000;i++){const v=35+Math.random()*55;x.fillStyle='rgba('+v+','+v+','+v+','+(Math.random()*.18)+')';x.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*2)}for(let i=0;i<16;i++){x.strokeStyle='rgba(12,16,16,.28)';x.lineWidth=1+Math.random()*2;x.beginPath();let px=Math.random()*512,py=Math.random()*512;x.moveTo(px,py);for(let k=0;k<5;k++){px+=(Math.random()-.5)*35;py+=(Math.random()-.5)*30;x.lineTo(px,py)}x.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,4);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t})();
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),floorMat);ground.rotation.x=-Math.PI/2;ground.position.y=0;ground.receiveShadow=true;scene.add(ground);
-const grid=new THREE.GridHelper(100,80,0x77817a,0x68716b);grid.position.y=.012;grid.material.transparent=true;grid.material.opacity=.13;scene.add(grid);
+const grid=new THREE.GridHelper(100,80,0x77817a,0x68716b);grid.position.y=.012;grid.material.transparent=true;grid.material.opacity=.035;scene.add(grid);
 
 function box(x,y,z,w,h,d,material,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m}
 function cylinder(x,y,z,r1,r2,h,material,segments=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
@@ -58,8 +62,15 @@ function building(x,z,w,h,d,seed=0){
  for(let vent=0;vent<4;vent++)box(x+w*.28+(vent%2)*.48,h*.72+Math.floor(vent/2)*.22,z-d/2-.09,.34,.07,.08,metal,false);
 }
 building(-13,-12,15,10,5);building(12,-14,13,13,6);building(-20,5,7,7,9);building(19,7,9,8,8);building(0,-25,24,15,4);
+// Rooftop parapets, service ducts, wall-mounted HVAC housings and protective cages.
+for(const [x,z,w,h] of [[-13,-12,15,10],[12,-14,13,13],[0,-25,24,15]]){
+ box(x,h+.22,z,w+.22,.42,5.2, darkConcrete,false);
+ for(const side of [-1,1]){box(x+side*(w*.48),h*.5,z-2.62,.16,h,.16,metal,false);box(x+side*(w*.48),h*.5,z-2.72,.28,.12,.12,warning,false)}
+ for(let k=-1;k<=1;k++){const px=x+k*w*.27;box(px,h*.42,z-2.78,.95,.78,.48,darkConcrete,false);box(px,h*.42,z-3.035,.78,.54,.035,metal,false);for(let n=0;n<5;n++)box(px-.29+n*.145,h*.42,z-3.06,.025,.43,.025,glass,false);box(px,h*.42+.42,z-2.78,1.02,.08,.54,metal,false)}
+ const pipeX=x+w*.39; cylinder(pipeX,h*.5,z-2.86,.065,.065,h,metal,10);for(let y=.8;y<h;y+=2.2)box(pipeX,y,z-2.9,.22,.08,.14,rust,false);
+}
 // Environmental pass: layered road surface, painted lane markings, rubble, cable runs and fortified details.
-const asphalt=mat(0x303a3b,.96),paint=mat(0xb6a47b,.72),warning=mat(0xb66a35,.62),debrisMat=[mat(0x59605b),mat(0x77766a),mat(0x3b4545)];
+const asphalt=mat(0x303a3b,.96),paint=mat(0xb6a47b,.72),warning=mat(0xb66a35,.62),debrisMat=[mat(0x59605b),mat(0x77766a),mat(0x3b4545)];asphalt.map=asphaltMap;asphalt.needsUpdate=true;
 box(0,.018,1.5,8.5,.035,38,asphalt,false);
 for(let z=-16;z<19;z+=4){box(0,.041,z,.12,.012,1.55,paint,false)}
 for(const side of [-1,1]){box(side*4.28,.045,1.5,.12,.02,38,paint,false);for(let z=-14;z<17;z+=5){box(side*4.05,.055,z,.34,.025,1.05,warning,false)}}
