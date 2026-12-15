@@ -12,20 +12,20 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.18;
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x81909a);
-scene.fog=new THREE.FogExp2(0x87949a,.018);
+scene.background=new THREE.Color(0x667984);
+scene.fog=new THREE.FogExp2(0x71818a,.012);
 const camera=new THREE.PerspectiveCamera(76,getViewport().w/getViewport().h,.08,140);
 camera.position.set(0,1.72,7);
 camera.rotation.order='YXZ';
 scene.add(camera);
 resizeRenderer();
 
-const hemi=new THREE.HemisphereLight(0xc5d8e2,0x30352e,1.35);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffdfb2,3.1);sun.position.set(-13,24,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;sun.shadow.bias=-.00035;scene.add(sun);
-const fill=new THREE.DirectionalLight(0x8db9d8,1.1);fill.position.set(14,9,-18);scene.add(fill);
+const hemi=new THREE.HemisphereLight(0xb8d0dc,0x202a2b,1.05);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffd1a0,2.35);sun.position.set(-13,24,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;sun.shadow.bias=-.00035;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x6f9db5,.72);fill.position.set(14,9,-18);scene.add(fill);
 
 const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const concrete=mat(0x68716e),darkConcrete=mat(0x3e4948),floorMat=mat(0x555b56),sandbag=mat(0x77745e),metal=mat(0x313c40,.38,.8),rust=mat(0x874b36,.7,.3),glass= new THREE.MeshStandardMaterial({color:0x9db9c0,metalness:.65,roughness:.18}),wood=mat(0x59483a);
+const concrete=mat(0x59615e),darkConcrete=mat(0x303b3c),floorMat=mat(0x454d4b),sandbag=mat(0x77715c),metal=mat(0x293438,.34,.82),rust=mat(0x814431,.62,.36),glass=new THREE.MeshStandardMaterial({color:0x78949b,metalness:.58,roughness:.22}),wood=mat(0x49382d);
 function makeConcreteMap(){
  const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');
  ctx.fillStyle='#858985';ctx.fillRect(0,0,256,256);
@@ -58,6 +58,20 @@ function building(x,z,w,h,d,seed=0){
  for(let vent=0;vent<4;vent++)box(x+w*.28+(vent%2)*.48,h*.72+Math.floor(vent/2)*.22,z-d/2-.09,.34,.07,.08,metal,false);
 }
 building(-13,-12,15,10,5);building(12,-14,13,13,6);building(-20,5,7,7,9);building(19,7,9,8,8);building(0,-25,24,15,4);
+// Environmental pass: layered road surface, painted lane markings, rubble, cable runs and fortified details.
+const asphalt=mat(0x303a3b,.96),paint=mat(0xb6a47b,.72),warning=mat(0xb66a35,.62),debrisMat=[mat(0x59605b),mat(0x77766a),mat(0x3b4545)];
+box(0,.018,1.5,8.5,.035,38,asphalt,false);
+for(let z=-16;z<19;z+=4){box(0,.041,z,.12,.012,1.55,paint,false)}
+for(const side of [-1,1]){box(side*4.28,.045,1.5,.12,.02,38,paint,false);for(let z=-14;z<17;z+=5){box(side*4.05,.055,z,.34,.025,1.05,warning,false)}}
+function rubble(x,z,seed){for(let i=0;i<7;i++){const g=new THREE.DodecahedronGeometry(.12+(i%3)*.075,0),m=new THREE.Mesh(g,debrisMat[(i+seed)%debrisMat.length]);m.position.set(x+Math.sin(i*8+seed)*.8,.12+(i%2)*.07,z+Math.cos(i*5+seed)*.7);m.rotation.set(i*.7,i*1.3,i*.4);m.scale.set(1.5,.55,1);m.castShadow=true;m.receiveShadow=true;scene.add(m)}}
+for(const p of [[-8,-8],[7,-9],[-18,2],[17,3],[-5,15],[9,13],[-21,-16],[21,-18]])rubble(p[0],p[1],Math.round(p[0]+p[1]));
+// Reinforced wall panels, vents and exposed support beams.
+for(const [x,z,w] of [[-13,-9,15],[12,-11,13],[0,-22,24]]){for(let xx=x-w*.42;xx<x+w*.45;xx+=3.8){box(xx,3.2,z-.12,.16,6.1,.22,metal);box(xx+.18,1.15,z-.25,.42,.16,.08,warning,false)}}
+// Detailed supply pallets and stacked military crates.
+for(const [x,z] of [[-18,-3],[18,-4],[-6,12],[8,11]]){box(x,.18,z,2.1,.18,1.45,wood);for(let k=-2;k<=2;k++)box(x+k*.38,.31,z, .08,.12,1.35,metal,false);for(let y=0;y<2;y++){box(x,.55+y*.62,z,1.35,.48,.95,wood);for(let k=-1;k<=1;k++)box(x+k*.42,.55+y*.62,z+.49,.045,.4,.025,metal,false);box(x,.55+y*.62,z+.51,.55,.08,.035,warning,false)}}
+// Cable conduits and low utility lamps give the base a lived-in silhouette.
+for(let x=-20;x<=20;x+=10){cylinder(x,.14,-6,.055,.055,12,metal,8).rotation.x=Math.PI/2;const lamp=new THREE.PointLight(0xffb875,3.5,7,2);lamp.position.set(x,2.6,5);scene.add(lamp);box(x,2.55,5,.18,.12,.18,warning,false)}
+
 for(let i=0;i<12;i++){const x=-22+i*4.1;box(x,.55,-5.5,2.7,1.1,.8,sandbag);box(x,.55,13,2.7,1.1,.8,sandbag)}
 // Concrete barricades, roadblocks, crates and barrels.
 for(const [x,z,r] of [[-8,-2,0],[8,2,.3],[-3,9,-.2],[14,-2,.2],[-15,13,0]]){const b=box(x,.72,z,3.8,1.44,.9,darkConcrete);b.rotation.y=r;for(let k=-1;k<=1;k++)box(x+k*1.1,1.48,z, .16,.12,1,metal)}
