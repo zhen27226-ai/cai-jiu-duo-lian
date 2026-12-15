@@ -107,40 +107,77 @@ const enemyMats={skin:mat(0x9b7865),helmet:mat(0x27383a),vest:mat(0x46554b),pant
 const npcWhite=mat(0xd9dedb,.72,.08),npcShade=mat(0x879397),npcAccent=mat(0xb8c2c2,.58,.2);
 function makeWhiteboxNPC(x,z,role){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
- const p=(geo,ma,x,y,z)=>{const m=new THREE.Mesh(geo,ma);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
- p(new THREE.CapsuleGeometry(.29,.55,5,10),npcWhite,0,1.28,0);p(new THREE.BoxGeometry(.48,.2,.25),npcShade,0,.86,0);p(new THREE.SphereGeometry(.17,16,12),npcWhite,0,1.91,0);p(new THREE.CylinderGeometry(.075,.085,.12,10),npcShade,0,1.77,0);
- for(const side of [-1,1]){const leg=p(new THREE.CapsuleGeometry(.095,.56,4,8),npcShade,side*.16,.43,0);leg.rotation.z=side*.025;p(new THREE.BoxGeometry(.19,.12,.34),npcWhite,side*.16,.1,-.055);const arm=p(new THREE.CapsuleGeometry(.075,.48,4,8),npcWhite,side*.39,1.28,0);arm.rotation.z=side*.12;p(new THREE.SphereGeometry(.085,10,8),npcShade,side*.43,.98,-.01)}
- if(role==='commander'){p(new THREE.BoxGeometry(.5,.22,.3),npcAccent,0,1.53,.02);p(new THREE.CylinderGeometry(.19,.2,.12,12),npcShade,0,2.08,0)}
- if(role==='medic'){p(new THREE.BoxGeometry(.42,.5,.2),npcAccent,0,1.27,.22);p(new THREE.BoxGeometry(.09,.32,.04),npcWhite,0,1.27,.335)}
- if(role==='engineer'){p(new THREE.BoxGeometry(.4,.48,.22),npcShade,0,1.26,.23);p(new THREE.CylinderGeometry(.22,.22,.13,12),npcWhite,0,2.05,0)}
- if(role==='guard'){p(new THREE.BoxGeometry(.43,.48,.22),npcAccent,0,1.27,-.2);p(new THREE.CylinderGeometry(.21,.21,.1,12),npcShade,0,2.04,0)}
- g.userData.npcRole=role;return g;
+ const p=(geo,ma,x,y,z,rx=0,rz=0)=>{const m=new THREE.Mesh(geo,ma);m.position.set(x,y,z);m.rotation.x=rx;m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
+ const e=(ma,x,y,z,sx,sy,sz)=>{const m=p(new THREE.SphereGeometry(1,18,14),ma,x,y,z);m.scale.set(sx,sy,sz);return m};
+ const c=(ma,x,y,z,r,len,rz=0)=>p(new THREE.CapsuleGeometry(r,len,6,12),ma,x,y,z,0,rz);
+ // Proportioned human body, separated limbs and visible joints.
+ e(npcShade,0,.91,0,.22,.14,.14);c(npcWhite,0,1.31,0,.25,.55);e(npcAccent,0,1.61,0,.29,.18,.17);
+ p(new THREE.CylinderGeometry(.07,.08,.12,14),npcShade,0,1.78,0);
+ e(npcWhite,0,1.96,.01,.145,.18,.14);
+ p(new THREE.SphereGeometry(.17,20,14,0,Math.PI*2,0,Math.PI*.6),npcShade,0,2.08,0);
+ p(new THREE.TorusGeometry(.145,.018,8,24),npcAccent,0,2.04,0);
+ const arms=[];
+ for(const side of [-1,1]){
+  e(npcAccent,side*.31,1.59,0,.12,.14,.13);
+  const upper=c(npcWhite,side*.38,1.37,.01,.075,.27,side*.16);
+  e(npcShade,side*.43,1.17,.02,.07,.07,.07);
+  const fore=c(npcWhite,side*.46,1.02,.04,.065,.23,-side*.12);
+  e(npcShade,side*.47,.86,.08,.07,.075,.08);arms.push({upper,fore});
+  e(npcShade,side*.145,.55,0,.105,.12,.12);c(npcWhite,side*.145,.36,0,.085,.34);
+  p(new THREE.BoxGeometry(.19,.12,.32),npcShade,side*.145,.105,-.035);
+ }
+ // Plate carrier, straps, pouches, belt, backpack and rolled bedroll.
+ p(new THREE.CapsuleGeometry(.255,.37,5,12),npcAccent,0,1.34,.145);
+ p(new THREE.BoxGeometry(.28,.12,.035),npcShade,0,1.53,.292);
+ for(let i=-1;i<=1;i++)p(new THREE.BoxGeometry(.075,.12,.035),npcWhite,i*.09,1.31,.294);
+ p(new THREE.BoxGeometry(.46,.09,.29),npcShade,0,1.02,0);
+ p(new THREE.BoxGeometry(.34,.48,.16),npcShade,0,1.34,-.19);
+ p(new THREE.CylinderGeometry(.075,.075,.36,12),npcAccent,0,1.62,-.29,Math.PI/2);
+ for(const side of [-1,1]){p(new THREE.BoxGeometry(.12,.18,.12),npcAccent,side*.25,1.18,.04);p(new THREE.BoxGeometry(.1,.18,.12),npcShade,side*.24,1.04,.17)}
+ if(role==='commander'){p(new THREE.BoxGeometry(.22,.16,.06),npcWhite,0,1.68,.19);p(new THREE.CylinderGeometry(.025,.025,.32,8),npcAccent,.22,1.62,-.03,0,-.18)}
+ else if(role==='medic'){p(new THREE.BoxGeometry(.22,.28,.12),npcAccent,.27,1.1,.02);p(new THREE.BoxGeometry(.07,.28,.025),npcWhite,.27,1.1,.09);p(new THREE.BoxGeometry(.22,.07,.025),npcWhite,.27,1.1,.09)}
+ else if(role==='engineer'){p(new THREE.BoxGeometry(.13,.2,.12),npcShade,-.27,1.12,.03);p(new THREE.CylinderGeometry(.035,.035,.38,8),npcAccent,-.34,1.35,.05,0,-.25)}
+ else{p(new THREE.BoxGeometry(.18,.22,.12),npcShade,.27,1.12,-.02);p(new THREE.CylinderGeometry(.035,.035,.32,8),npcAccent,.32,1.44,-.05,0,-.2)}
+ g.userData.npcRole=role;g.userData.limbs=arms;return g;
 }
 const baseNPCs=[makeWhiteboxNPC(-10,-10,'commander'),makeWhiteboxNPC(14,-10,'medic'),makeWhiteboxNPC(-18,8,'engineer'),makeWhiteboxNPC(17,10,'guard')];
 function limb(parent,material,w,h,d,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
 function makeEnemy(x,z,type='rifle'){
- const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const isBoss=type==='renpengcheng',isHeavy=type==='heavy',isScout=type==='scout',bodyMat=isBoss?enemyMats.boss:isHeavy?enemyMats.heavy:isScout?enemyMats.scout:enemyMats.vest;
- const torso=limb(g,bodyMat,isHeavy?.78:.58,isHeavy?1.05:.9,.34,0,1.22,0);
- limb(g,enemyMats.skin,.3,.34,.3,0,1.88,0);limb(g,enemyMats.helmet,.42,.18,.42,0,2.08,0);
- limb(g,gunMetal,.45,.06,.45,0,1.97,0);
- const armL=limb(g,bodyMat,.19,.72,.2,-.42,1.28,0),armR=limb(g,bodyMat,.19,.72,.2,.42,1.28,0);
- const legL=limb(g,enemyMats.pants,.23,.76,.26,-.18,.42,0),legR=limb(g,enemyMats.pants,.23,.76,.26,.18,.42,0);
- // Boots, knee pads, shoulder armor, webbing and a field pack improve silhouette.
- for(const sx of [-1,1]){
-   limb(g,rubber,.27,.20,.38,sx*.18,.10,-.035);
-   limb(g,metal,.27,.22,.12,sx*.18,.55,-.16);
-   limb(g,bodyMat,.29,.22,.32,sx*.39,1.63,0);
-   limb(g,metal,.18,.20,.16,sx*.42,1.31,-.17);
- }
- limb(g,wood,.42,.62,.20,0,1.28,.27);
- for(let p=0;p<3;p++)limb(g,metal,.13,.18,.12,(p-1)*.17,1.25,-.205);
- limb(g,gunMetal,.13,.13,.58,.18,1.35,-.28).rotation.x=-.12;
- limb(g,gunMetal,.09,.09,.68,.18,1.35,-.75);
- if(isHeavy){limb(g,metal,.9,.22,.48,0,1.52,0);limb(g,enemyMats.heavy,.3,.32,.35,0,2.17,0)}
- if(isBoss){limb(g,mat(0xe3a15e),.65,.12,.45,0,1.65,0);limb(g,mat(0xc33d32),.48,.08,.45,0,2.23,0)}
- const hpbg=new THREE.Mesh(new THREE.PlaneGeometry(isBoss?1.5:1,.09),new THREE.MeshBasicMaterial({color:0x160c0b,side:THREE.DoubleSide}));hpbg.position.set(0,2.5,0);g.add(hpbg);
- const hpfill=new THREE.Mesh(new THREE.PlaneGeometry(isBoss?1.5:1,.07),new THREE.MeshBasicMaterial({color:isBoss?0xffa23b:0xe05a45,side:THREE.DoubleSide}));hpfill.position.set(0,2.5,.006);g.add(hpfill);
- const e={group:g,type,hp:isBoss?666:isHeavy?170:isScout?62:100,max:isBoss?666:isHeavy?170:isScout?62:100,armL,armR,legL,legR,hpfill,phase:Math.random()*6,attack:1.2+Math.random()*1.8,hit:0,alive:true};enemies.push(e);return e;
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const boss=type==='renpengcheng',heavy=type==='heavy',scout=type==='scout',uniform=boss?enemyMats.boss:heavy?enemyMats.heavy:scout?enemyMats.scout:enemyMats.vest;
+ const p=(geo,ma,x,y,z,rx=0,rz=0)=>{const m=new THREE.Mesh(geo,ma);m.position.set(x,y,z);m.rotation.x=rx;m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
+ const e=(ma,x,y,z,sx,sy,sz)=>{const m=p(new THREE.SphereGeometry(1,18,14),ma,x,y,z);m.scale.set(sx,sy,sz);return m};
+ const c=(ma,x,y,z,r,len,rz=0)=>p(new THREE.CapsuleGeometry(r,len,5,12),ma,x,y,z,0,rz);
+ c(uniform,0,1.28,0,heavy?.34:.27,heavy?.72:.58);
+ e(enemyMats.skin,0,1.91,.01,.145,.18,.14);
+ p(new THREE.SphereGeometry(.18,20,14,0,Math.PI*2,0,Math.PI*.62),enemyMats.helmet,0,2.06,0);
+ p(new THREE.TorusGeometry(.15,.018,8,24),gunMetal,0,2.02,0);
+ e(gunMetal,0,1.98,.14,.07,.045,.045);
+ const armL=c(uniform,-.39,1.34,.02,.085,.37,.18),armR=c(uniform,.39,1.34,.02,.085,.37,-.18);
+ const legL=c(enemyMats.pants,-.16,.48,0,.105,.48),legR=c(enemyMats.pants,.16,.48,0,.105,.48);
+ for(const side of [-1,1]){e(rubber,side*.16,.105,.025,.13,.09,.23);e(metal,side*.16,.58,.13,.12,.13,.055);e(uniform,side*.39,1.57,0,.14,.15,.14);e(metal,side*.42,1.34,.1,.09,.11,.07);e(enemyMats.skin,side*.4,1.06,.07,.065,.075,.065)}
+ // Tactical vest, segmented magazine pouches, belt, radio and backpack.
+ p(new THREE.CapsuleGeometry(heavy?.31:.25,.38,5,12),heavy?enemyMats.heavy:gunMetal,0,1.31,.17);
+ p(new THREE.BoxGeometry(.32,.1,.055),metal,0,1.48,.31);
+ for(let k=-1;k<=1;k++)p(new THREE.BoxGeometry(.075,.13,.045),gunMetal,k*.105,1.27,.31);
+ p(new THREE.BoxGeometry(.34,.48,.17),enemyMats.pants,0,1.31,-.19);
+ p(new THREE.CylinderGeometry(.07,.07,.34,12),enemyMats.heavy,0,1.62,-.28,Math.PI/2);
+ p(new THREE.BoxGeometry(.11,.18,.09),enemyMats.heavy,-.3,1.15,.02);
+ p(new THREE.CylinderGeometry(.022,.022,.3,8),gunMetal,-.31,1.52,-.02,0,-.15);
+ // Clearly readable rifle: stock, receiver, curved magazine, handguard, barrel, muzzle and sights.
+ p(new THREE.BoxGeometry(.12,.12,.27),wood,.2,1.38,.22);
+ p(new THREE.BoxGeometry(.11,.13,.38),gunMetal,.2,1.38,.02);
+ p(new THREE.BoxGeometry(.085,.2,.13),polymer,.2,1.23,.05,-.12);
+ p(new THREE.BoxGeometry(.075,.1,.28),polymer,.2,1.38,-.27);
+ p(new THREE.CylinderGeometry(.025,.025,.62,12),gunMetal,.2,1.4,-.69,Math.PI/2);
+ p(new THREE.CylinderGeometry(.04,.04,.07,12),rubber,.2,1.4,-1.02,Math.PI/2);
+ p(new THREE.BoxGeometry(.045,.06,.08),gunMetal,.2,1.49,-.43);
+ if(heavy){p(new THREE.CapsuleGeometry(.37,.55,5,12),enemyMats.heavy,0,1.35,.12);e(metal,0,2.14,0,.24,.19,.2)}
+ if(boss){p(new THREE.BoxGeometry(.58,.13,.38),mat(0xe3a15e),0,1.62,.2);e(mat(0xc33d32),0,2.18,0,.23,.12,.2)}
+ const hpbg=p(new THREE.PlaneGeometry(boss?1.5:1,.09),new THREE.MeshBasicMaterial({color:0x160c0b,side:THREE.DoubleSide}),0,2.5,0);
+ const hpfill=p(new THREE.PlaneGeometry(boss?1.5:1,.07),new THREE.MeshBasicMaterial({color:boss?0xffa23b:0xe05a45,side:THREE.DoubleSide}),0,2.5,.006);
+ const max=boss?666:heavy?170:scout?62:100;
+ const obj={group:g,type,hp:max,max,armL,armR,legL,legR,hpfill,phase:Math.random()*6,attack:1.2+Math.random()*1.8,hit:0,alive:true};enemies.push(obj);return obj;
 }
 function clearEnemies(){for(const e of enemies)scene.remove(e.group);enemies.length=0}
 function spawnWave(n){clearEnemies();for(let i=0;i<n;i++){let x,z,tries=0;do{x=(Math.random()-.5)*34;z=-18+Math.random()*34;tries++}while((Math.hypot(x-camera.position.x,z-camera.position.z)<8||Math.abs(x)<3&&z>0)&&tries<80);let t=Math.random();makeEnemy(x,z,t<.2?'scout':t<.42?'heavy':'rifle')}updateHUD()}
