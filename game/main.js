@@ -316,6 +316,30 @@ function makeWhiteboxNPC(x,z,role){
  else if(role==='medic'){p(new THREE.BoxGeometry(.22,.28,.12),npcAccent,.27,1.1,.02);p(new THREE.BoxGeometry(.07,.28,.025),npcWhite,.27,1.1,.09);p(new THREE.BoxGeometry(.22,.07,.025),npcWhite,.27,1.1,.09)}
  else if(role==='engineer'){p(new THREE.BoxGeometry(.13,.2,.12),npcShade,-.27,1.12,.03);p(new THREE.CylinderGeometry(.035,.035,.38,8),npcAccent,-.34,1.35,.05,0,-.25)}
  else{p(new THREE.BoxGeometry(.18,.22,.12),npcShade,.27,1.12,-.02);p(new THREE.CylinderGeometry(.035,.035,.32,8),npcAccent,.32,1.44,-.05,0,-.2)}
+ // Readable soldier equipment: helmet rails, chin strap, eye protection and segmented armor.
+ const trim=mat(0x263331,.58,.28),fabric=mat(0x596452,.94),lens=new THREE.MeshStandardMaterial({color:0x9bb5b5,metalness:.48,roughness:.2});
+ for(const side of [-1,1]){
+  p(new THREE.BoxGeometry(.055,.12,.17),trim,side*.145,1.98,-.015);
+  p(new THREE.CylinderGeometry(.038,.038,.035,12),metal,side*.17,1.96,0,Math.PI/2);
+  p(new THREE.BoxGeometry(.055,.045,.06),lens,side*.058,1.99,.132);
+  p(new THREE.BoxGeometry(.045,.19,.045),trim,side*.205,1.43,.13,0,side*.12);
+  p(new THREE.BoxGeometry(.065,.19,.045),fabric,side*.145,.56,.115,0,side*.08);
+  p(new THREE.BoxGeometry(.13,.045,.22),rubber,side*.145,.075,.02);
+  p(new THREE.BoxGeometry(.09,.055,.045),metal,side*.145,1.12,.245);
+ }
+ p(new THREE.BoxGeometry(.19,.035,.025),trim,0,1.79,.115);
+ p(new THREE.BoxGeometry(.035,.13,.025),trim,0,1.91,.145);
+ // Chest webbing, buckle plates and reinforced utility pouches.
+ for(const side of [-1,1]){
+  const strap=p(new THREE.BoxGeometry(.055,.48,.035),fabric,side*.145,1.38,.325,0,side*.13);
+  p(new THREE.BoxGeometry(.07,.07,.025),metal,side*.145,1.37,.35);
+  for(let k=0;k<2;k++){p(new THREE.BoxGeometry(.105,.13,.075),fabric,side*.19,1.19-k*.17,.345);p(new THREE.BoxGeometry(.075,.025,.012),metal,side*.19,1.22-k*.17,.387)}
+ }
+ p(new THREE.BoxGeometry(.12,.1,.035),metal,0,1.08,.31);
+ p(new THREE.BoxGeometry(.16,.23,.08),trim,-.29,1.48,-.01);
+ p(new THREE.CylinderGeometry(.012,.012,.28,8),metal,-.29,1.72,-.02,0,0);
+ // Small role marker on the upper chest.
+ p(new THREE.BoxGeometry(.12,.07,.018),role==='medic'?npcWhite:npcShade,.03,1.58,.33);
  g.userData.npcRole=role;g.userData.limbs=arms;return g;
 }
 const baseNPCs=[makeWhiteboxNPC(-10,-10,'commander'),makeWhiteboxNPC(14,-10,'medic'),makeWhiteboxNPC(-18,8,'engineer'),makeWhiteboxNPC(17,10,'guard')];
@@ -353,6 +377,30 @@ function makeEnemy(x,z,type='rifle'){
  p(new THREE.BoxGeometry(.045,.06,.08),gunMetal,.2,1.49,-.43);
  if(heavy){p(new THREE.CapsuleGeometry(.37,.55,5,12),enemyMats.heavy,0,1.35,.12);e(metal,0,2.14,0,.24,.19,.2)}
  if(boss){p(new THREE.BoxGeometry(.58,.13,.38),mat(0xe3a15e),0,1.62,.2);e(mat(0xc33d32),0,2.18,0,.23,.12,.2)}
+ // Field gear pass: helmet headset, eye protection, armor seams, magazine retention and knee guards.
+ const gear=mat(0x202b2b,.62,.32),cloth=mat(0x68705e,.96),glassLens=new THREE.MeshStandardMaterial({color:0x789b9d,metalness:.55,roughness:.2});
+ for(const side of [-1,1]){
+  p(new THREE.BoxGeometry(.055,.13,.16),gear,side*.15,1.96,-.005);
+  p(new THREE.CylinderGeometry(.039,.039,.035,12),metal,side*.18,1.96,.005,Math.PI/2);
+  p(new THREE.BoxGeometry(.052,.045,.065),glassLens,side*.06,1.99,.13);
+  p(new THREE.BoxGeometry(.045,.17,.045),gear,side*.22,1.4,.12,0,side*.12);
+  p(new THREE.BoxGeometry(.18,.13,.07),cloth,side*.16,.59,.12);
+  p(new THREE.BoxGeometry(.19,.045,.08),gear,side*.16,.51,.15);
+  p(new THREE.BoxGeometry(.14,.045,.25),rubber,side*.16,.065,.04);
+  p(new THREE.BoxGeometry(.11,.07,.025),metal,side*.16,1.16,.33);
+  for(let k=0;k<2;k++){
+   p(new THREE.BoxGeometry(.105,.13,.07),cloth,side*.19,1.24-k*.17,.36);
+   p(new THREE.BoxGeometry(.075,.022,.014),metal,side*.19,1.28-k*.17,.402);
+  }
+  p(new THREE.BoxGeometry(.055,.42,.035),gear,side*.13,1.36,.33,0,side*.12);
+ }
+ p(new THREE.BoxGeometry(.2,.035,.025),gear,0,1.79,.12);
+ p(new THREE.BoxGeometry(.14,.09,.045),metal,0,1.07,.33);
+ p(new THREE.BoxGeometry(.13,.2,.1),gear,-.29,1.43,-.015);
+ p(new THREE.CylinderGeometry(.012,.012,.32,8),metal,-.29,1.65,-.03,0,0);
+ // Boss keeps a distinctive command marker; scouts carry a compact contrasting shoulder tab.
+ if(boss)p(new THREE.BoxGeometry(.2,.08,.025),mat(0xe2a04f,.55,.25),0,1.72,.35);
+ else if(scout)p(new THREE.BoxGeometry(.12,.08,.025),glassLens,.29,1.56,.12);
  const hpbg=p(new THREE.PlaneGeometry(boss?1.5:1,.09),new THREE.MeshBasicMaterial({color:0x160c0b,side:THREE.DoubleSide}),0,2.5,0);
  const hpfill=p(new THREE.PlaneGeometry(boss?1.5:1,.07),new THREE.MeshBasicMaterial({color:boss?0xffa23b:0xe05a45,side:THREE.DoubleSide}),0,2.5,.006);
  const max=boss?666:heavy?170:scout?62:100;
