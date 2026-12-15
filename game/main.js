@@ -342,8 +342,14 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min(clock.getDe
 }
 let keysRun=false;
 const held={};function bindHold(id,fn){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();fn(true);el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,e=>{fn(false)}))}
-for(const [id,axis,val] of [['up','f',1],['down','f',-1],['moveLeft','s',-1],['right','s',1]])bindHold(id,on=>{move[axis]=on?val:0});
-bindHold('run',on=>keysRun=on);bindHold('fire',on=>{fireLoop=on;if(on)shoot()});
+// Analog 360-degree movement stick with pointer capture and a central dead zone.
+const joystick=document.getElementById('joystick'),stickKnob=document.getElementById('stickKnob');let stickPointer=null;
+function updateStick(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,limit=r.width*.31;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy);if(len>limit){dx=dx/len*limit;dy=dy/len*limit}const nx=dx/limit,ny=dy/limit,mag=Math.hypot(nx,ny);if(mag<.13){move.f=0;move.s=0}else{move.s=nx;move.f=-ny}stickKnob.style.transform='translate('+dx+'px,'+dy+'px)'}
+function resetStick(){stickPointer=null;move.f=0;move.s=0;stickKnob.style.transform='translate(0,0)'}
+joystick.addEventListener('pointerdown',e=>{if(!playing)return;e.preventDefault();stickPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);updateStick(e)});
+joystick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)updateStick(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joystick.addEventListener(ev,e=>{if(e.pointerId===stickPointer)resetStick()}));
+bindHold('fire',on=>{fireLoop=on;if(on)shoot()});
 document.querySelector('#reload').onclick=reloadGun;document.querySelector('#swap').onclick=switchGun;document.querySelector('#aim').onclick=()=>setAiming(!aiming);
 document.querySelector('#interact').onclick=interact;
 document.querySelector('#start').onclick=()=>{if(!playing)start(false)};
@@ -355,7 +361,7 @@ function closeSettings(){settingsEl.classList.add('hidden');if(settingsReturn===
 document.querySelector('#openSettings').onclick=()=>openSettings('menu');document.querySelector('#pauseSettings').onclick=()=>openSettings('pause');document.querySelector('#closeSettings').onclick=closeSettings;
 document.querySelector('#saveSettings').onclick=()=>{lookSensitivity=Number(document.querySelector('#sensitivity').value)/1000;cameraShakeEnabled=document.querySelector('#cameraShake').checked;const q=document.querySelector('#quality').value,dpr=q==='ultra'?2:q==='high'?1.6:q==='balanced'?1.25:1;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,dpr));resizeRenderer();try{localStorage.setItem('ironwall.settings',JSON.stringify({sensitivity:document.querySelector('#sensitivity').value,quality:q,volume:document.querySelector('#volume').value,cameraShake:cameraShakeEnabled}))}catch(e){}showMessage('设置已保存');closeSettings()};
 try{const saved=JSON.parse(localStorage.getItem('ironwall.settings')||'null');if(saved){document.querySelector('#sensitivity').value=saved.sensitivity||4.5;document.querySelector('#quality').value=saved.quality||'high';document.querySelector('#volume').value=saved.volume||80;document.querySelector('#cameraShake').checked=saved.cameraShake!==false;lookSensitivity=Number(document.querySelector('#sensitivity').value)/1000;cameraShakeEnabled=saved.cameraShake!==false}}catch(e){}
-function pauseGame(){if(!playing)return;playing=false;move.f=0;move.s=0;fireLoop=false;keysRun=false;pauseEl.classList.remove('hidden')}
+function pauseGame(){if(!playing)return;playing=false;move.f=0;move.s=0;fireLoop=false;keysRun=false;resetStick();pauseEl.classList.remove('hidden')}
 document.querySelector('#pauseBtn').onclick=pauseGame;document.querySelector('#resume').onclick=()=>{pauseEl.classList.add('hidden');playing=true;clock.getDelta()};
 document.querySelector('#quitMenu').onclick=()=>{if(confirm('确定退出当前行动并返回主页面吗？')){playing=false;clearEnemies();pauseEl.classList.add('hidden');settingsEl.classList.add('hidden');document.querySelector('#end').classList.add('hidden');menuEl.classList.remove('hidden');camera.position.set(0,1.72,7);yaw=0;pitch=0;camera.rotation.set(0,0,0);updateHUD()}};
 document.querySelector('#endMenu').onclick=()=>{document.querySelector('#end').classList.add('hidden');menuEl.classList.remove('hidden');clearEnemies();playing=false};
