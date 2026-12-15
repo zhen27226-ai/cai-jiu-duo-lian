@@ -111,10 +111,17 @@ for(const p of [[-8,-8],[7,-9],[-18,2],[17,3],[-5,15],[9,13],[-21,-16],[21,-18]]
    for(let k=0;k<3;k++)box(side*4.72+(k-1)*.045,.068,z,.012,.012,.62,edgeMat,false);
   }
   // Broken shoulder gravel clusters soften the straight road edge.
-  for(let i=0;i<18;i++){
-   const x=side*(5.15+Math.random()*1.4),z=-17+Math.random()*36;
-   const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.08+Math.random()*.13,0),gravelMat[i%3]);
-   stone.position.set(x,.055,z);stone.rotation.set(Math.random()*2,Math.random()*3,Math.random()*2);stone.scale.set(1.5,.48,.85);stone.castShadow=true;scene.add(stone);
+  for(let i=0;i<22;i++){
+   // Seeded placement keeps the battlefield layout identical between launches.
+   const seed=i*12.9898+side*78.233;
+   const fract=v=>v-Math.floor(v);
+   const x=side*(5.05+fract(Math.sin(seed)*43758.5453)*1.65);
+   const z=-17+fract(Math.sin(seed+19.19)*24634.6345)*36;
+   const size=.075+fract(Math.sin(seed+7.7)*9631.417)*.15;
+   const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(size,0),gravelMat[i%3]);
+   stone.position.set(x,.055+size*.12,z);
+   stone.rotation.set(fract(Math.sin(seed+2)*91)*2,fract(Math.sin(seed+3)*71)*3,fract(Math.sin(seed+4)*53)*2);
+   stone.scale.set(1.5,.48,.85);stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
   }
  }
  // Twin worn tire paths and broken centerline paint make the approach road less sterile.
@@ -134,6 +141,25 @@ for(const p of [[-8,-8],[7,-9],[-18,2],[17,3],[-5,15],[9,13],[-21,-16],[21,-18]]
   }
  }
 }
+// Uneven earth berms break the flat arena silhouette and create believable terrain shoulders.
+{
+ const soil=mat(0x4a4b3d,.98),soilFace=mat(0x393f37,.99),rockMats=[mat(0x626052),mat(0x777568),mat(0x343a35)];
+ const berms=[[-18,-10,3.8,1.15,5.5],[-19,5,4.2,.82,4.2],[18,-8,4.6,1.05,5.8],[19,10,3.5,.9,4.8],[-10,17,5.2,.62,2.8],[11,18,4.8,.7,3.1]];
+ for(let i=0;i<berms.length;i++){
+  const [x,z,sx,sy,sz]=berms[i];
+  const mound=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),soil);
+  mound.position.set(x,sy*.32,z);mound.scale.set(sx,sy,sz);mound.castShadow=true;mound.receiveShadow=true;scene.add(mound);
+  const face=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),soilFace);
+  face.position.set(x+Math.sign(x)*.25,sy*.22,z+.35);face.scale.set(sx*.92,sy*.72,sz*.9);face.receiveShadow=true;scene.add(face);
+  for(let n=0;n<9;n++){
+   const a=n*2.399+i*.7,rad=.55+(n%4)*.23;
+   const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.12+(n%3)*.055,0),rockMats[n%3]);
+   rock.position.set(x+Math.cos(a)*sx*.72*rad,.12+(n%2)*.035,z+Math.sin(a)*sz*.72*rad);
+   rock.rotation.set(a*.4,a,a*.7);rock.scale.set(1.5,.55,1);rock.castShadow=true;scene.add(rock);
+  }
+ }
+}
+// Small joint guards and layered boot soles improve the soldier silhouette without changing hitboxes.
 // Reinforced wall panels, vents and exposed support beams.
 for(const [x,z,w] of [[-13,-9,15],[12,-11,13],[0,-22,24]]){for(let xx=x-w*.42;xx<x+w*.45;xx+=3.8){box(xx,3.2,z-.12,.16,6.1,.22,metal);box(xx+.18,1.15,z-.25,.42,.16,.08,warning,false)}}
 // Detailed supply pallets and stacked military crates.
@@ -583,6 +609,15 @@ function makeEnemy(x,z,type='rifle'){
  const makePivotLimb=(ma,x,y,r,len)=>{const pivot=new THREE.Group();pivot.position.set(x,y,0);g.add(pivot);const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,5,12),ma);mesh.position.y=-len*.43;mesh.castShadow=true;mesh.receiveShadow=true;pivot.add(mesh);return pivot};
  const armL=makePivotLimb(uniform,-.39,1.55,.085,.37),armR=makePivotLimb(uniform,.39,1.55,.085,.37);
  const legL=makePivotLimb(enemyMats.pants,-.16,.78,.105,.48),legR=makePivotLimb(enemyMats.pants,.16,.78,.105,.48);
+ // Rounded elbow and knee articulation hides hard capsule intersections during movement.
+ for(const side of [-1,1]){
+  const elbow=new THREE.Mesh(new THREE.SphereGeometry(.092,14,10),gunMetal);
+  elbow.position.set(side*.43,1.25,.045);elbow.scale.set(1,.78,.82);elbow.castShadow=true;g.add(elbow);
+  const knee=new THREE.Mesh(new THREE.SphereGeometry(.112,14,10),enemyMats.heavy);
+  knee.position.set(side*.16,.59,.09);knee.scale.set(1,.82,.72);knee.castShadow=true;g.add(knee);
+  const sole=new THREE.Mesh(new THREE.BoxGeometry(.17,.045,.31),rubber);
+  sole.position.set(side*.16,.045,.045);sole.castShadow=true;g.add(sole);
+ }
  for(const side of [-1,1]){const boot=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),rubber);boot.scale.set(.13,.09,.23);boot.position.set(side*.16,.105,.025);boot.castShadow=true;g.add(boot);e(metal,side*.16,.58,.13,.12,.13,.055);e(uniform,side*.39,1.57,0,.14,.15,.14);e(metal,side*.42,1.34,.1,.09,.11,.07);e(enemyMats.skin,side*.4,1.06,.07,.065,.075,.065)}
  // Tactical vest, segmented magazine pouches, belt, radio and backpack.
  p(new THREE.CapsuleGeometry(heavy?.31:.25,.38,5,12),heavy?enemyMats.heavy:gunMetal,0,1.31,.17);
