@@ -98,7 +98,7 @@ const vehiclePart=(geo,material,x,y,z,rx=0,ry=0,rz=0)=>{const mesh=new THREE.Mes
 const tireMat=mat(0x151a1b,.98,.02),rimMat=mat(0x69716e,.38,.72),lampMat=new THREE.MeshStandardMaterial({color:0xe3c58c,emissive:0x6e4822,emissiveIntensity:.35,roughness:.28});
 for(const x of [-1.28,1.28])for(const z of [-1.08,1.08]){
  vehiclePart(new THREE.CylinderGeometry(.43,.43,.25,20),tireMat,x,.43,z,Math.PI/2);
- vehiclePart(new THREE.TorusGeometry(.27,.035,8,20),rimMat,x,.43,z+(z>0?.135:-.135),Math.PI/2);
+ vehiclePart(new THREE.TorusGeometry(.27,.035,8,20),rimMat,x,.43,z+(z>0?.135:-.135));
  vehiclePart(new THREE.CylinderGeometry(.17,.17,.035,16),rimMat,x,.43,z+(z>0?.145:-.145),Math.PI/2);
  for(let lug=0;lug<6;lug++){const a=lug*Math.PI/3;vehiclePart(new THREE.SphereGeometry(.025,8,6),metal,x+Math.cos(a)*.115,.43+Math.sin(a)*.115,z+(z>0?.17:-.17));}
 }
