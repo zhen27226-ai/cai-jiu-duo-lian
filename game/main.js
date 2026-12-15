@@ -370,8 +370,8 @@ joystick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)update
 bindHold('fire',on=>{fireLoop=on;if(on)shoot()});
 bindHold('crouch',on=>{if(playerY<=1.74){crouching=on;document.querySelector('#crouch').classList.toggle('active',on)}});
 document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();if(playing&&Math.abs(playerY-1.72)<.08&&jumpVelocity===0){crouching=false;document.querySelector('#crouch').classList.remove('active');jumpVelocity=5.2}});
-document.querySelector('#reload').onclick=reloadGun;document.querySelector('#swap').onclick=switchGun;document.querySelector('#aim').onclick=()=>setAiming(!aiming);
-document.querySelector('#interact').onclick=interact;
+function bindTap(id,fn){const el=document.getElementById(id);const down=e=>{if(!playing)return;e.preventDefault();el.classList.add('pressed');try{el.setPointerCapture(e.pointerId)}catch(_){}};const up=()=>el.classList.remove('pressed');el.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up));el.addEventListener('click',()=>{if(playing)fn()})}
+bindTap('reload',reloadGun);bindTap('swap',switchGun);bindTap('aim',()=>setAiming(!aiming));bindTap('interact',interact);
 document.querySelector('#start').onclick=()=>{if(!playing)start(false)};
 document.querySelector('#trainingStart').onclick=()=>start(true);document.querySelector('#again').onclick=()=>start(false);
 let settingsReturn='menu',lookSensitivity=.0045,cameraShakeEnabled=true;
