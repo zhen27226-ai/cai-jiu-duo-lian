@@ -601,7 +601,37 @@ function end(win,msg){playing=false;document.querySelector('#endTitle').textCont
 function reloadGun(){if(!playing||reloading||ammo===[30,6,30,5][currentGun])return;reloading=true;weaponReloadDuration=[1.3,1.8,1.5,2.1][currentGun];weaponReload=weaponReloadDuration;playReloadSound();showMessage('正在更换弹匣…');setTimeout(()=>{ammo=[30,6,30,5][currentGun];reloading=false;updateHUD()},weaponReloadDuration*1000)}
 function switchGun(){if(aiming)setAiming(false);currentGun=(currentGun+1)%4;ammo=[30,6,30,5][currentGun];makeWeapon();updateHUD();showMessage(document.querySelector('#gun').textContent)}
 function interact(){if(!playing||training)return;const p=new THREE.Vector3(camera.position.x,0,camera.position.z);if(secretStep===2&&p.distanceTo(new THREE.Vector3(0,0,-18))<4){radioHits++;showMessage('无线电交互 '+radioHits+'/3');if(radioHits>=3){secretStep=3;showMessage('返回出生点，输入隐藏暗号 6666')}}else if(secretStep===3&&p.distanceTo(new THREE.Vector3(0,0,7))<3){let code=prompt('输入隐藏暗号');if(code==='6666'){secretStep=4;makeEnemy(0,-13,'renpengcheng');showMessage('隐藏关卡启动：任鹏程出现！')}}}
-function makeQuestProps(){const barrel=new THREE.Group();barrel.position.set(-9,0,4.5);barrel.userData.kind='barrel';const body=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,1.4,24),rust);body.position.y=.7;body.castShadow=true;barrel.add(body);for(const y of [.25,1.12]){const ring=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.08,24),metal);ring.position.y=y;barrel.add(ring)}scene.add(barrel);questObjects.push(barrel);const radio=new THREE.Group();radio.position.set(0,0,-18);radio.userData.kind='radio';const unit=new THREE.Mesh(new THREE.BoxGeometry(1.1,.65,.7),metal);unit.position.y=.65;unit.castShadow=true;radio.add(unit);const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.8,8),brass);antenna.position.set(.35,1.35,0);antenna.rotation.z=-.18;radio.add(antenna);scene.add(radio);questObjects.push(radio)}
+function makeQuestProps(){
+ const barrel=new THREE.Group();barrel.position.set(-9,0,4.5);barrel.userData.kind='barrel';
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,1.4,24),rust);body.position.y=.7;body.castShadow=true;barrel.add(body);
+ for(const y of [.25,1.12]){const ring=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.08,24),metal);ring.position.y=y;barrel.add(ring)}
+ const lid=new THREE.Mesh(new THREE.CylinderGeometry(.445,.445,.055,24),gunMetal);lid.position.y=1.405;barrel.add(lid);
+ const bung=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.025,16),brass);bung.position.set(.19,1.44,.12);barrel.add(bung);
+ scene.add(barrel);questObjects.push(barrel);
+ // A detailed field radio: recessed screen, speaker, keypad, controls and rugged carry frame.
+ const radio=new THREE.Group();radio.position.set(0,0,-18);radio.userData.kind='radio';
+ const unit=new THREE.Mesh(new THREE.BoxGeometry(1.1,.65,.7),metal);unit.position.y=.65;unit.castShadow=true;unit.receiveShadow=true;radio.add(unit);
+ const face=new THREE.Mesh(new THREE.BoxGeometry(.98,.54,.035),gunMetal);face.position.set(0,.66,.365);radio.add(face);
+ const screenMat=new THREE.MeshStandardMaterial({color:0x8bc2a0,emissive:0x28583d,emissiveIntensity:.65,roughness:.35,metalness:.12});
+ const screen=new THREE.Mesh(new THREE.BoxGeometry(.43,.19,.018),screenMat);screen.position.set(-.22,.79,.39);radio.add(screen);
+ const screenLine=new THREE.Mesh(new THREE.BoxGeometry(.31,.012,.008),new THREE.MeshBasicMaterial({color:0xc3f0c9}));screenLine.position.set(-.22,.79,.403);radio.add(screenLine);
+ // Speaker recess and perforated grille.
+ const speaker=new THREE.Mesh(new THREE.CylinderGeometry(.135,.135,.025,24),rubber);speaker.rotation.x=Math.PI/2;speaker.position.set(-.22,.51,.395);radio.add(speaker);
+ for(let row=0;row<4;row++)for(let col=0;col<5;col++){const hole=new THREE.Mesh(new THREE.SphereGeometry(.012,6,5),metal);hole.position.set(-.31+col*.045,.45+row*.035,.414);radio.add(hole)}
+ // Channel selector and volume controls face the operator.
+ for(const [x,y,r] of [[.27,.82,.075],[.27,.62,.06]]){const knob=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.055,16),brass);knob.rotation.x=Math.PI/2;knob.position.set(x,y,.405);radio.add(knob);const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.58,r*.58,.012,12),gunMetal);cap.rotation.x=Math.PI/2;cap.position.set(x,y,.44);radio.add(cap)}
+ for(let row=0;row<3;row++)for(let col=0;col<3;col++){const key=new THREE.Mesh(new THREE.BoxGeometry(.065,.045,.025),polymer);key.position.set(.16+col*.09,.43+row*.065,.405);radio.add(key)}
+ // Protective corner bumpers, top carry handle and antenna socket.
+ for(const x of [-.49,.49])for(const y of [.39,.91]){const bumper=new THREE.Mesh(new THREE.BoxGeometry(.07,.09,.09),rubber);bumper.position.set(x,y,.35);radio.add(bumper)}
+ for(const x of [-.23,.23]){const post=new THREE.Mesh(new THREE.BoxGeometry(.055,.13,.07),gunMetal);post.position.set(x,1.045,0);radio.add(post)}
+ const handle=new THREE.Mesh(new THREE.BoxGeometry(.52,.055,.09),rubber);handle.position.set(0,1.12,0);radio.add(handle);
+ const socket=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.075,16),brass);socket.position.set(.35,1.015,0);radio.add(socket);
+ const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.018,.026,.8,10),rubber);antenna.position.set(.35,1.43,0);antenna.rotation.z=-.18;radio.add(antenna);
+ for(let y=1.12;y<1.78;y+=.09){const coil=new THREE.Mesh(new THREE.TorusGeometry(.028,.006,5,12),brass);coil.position.set(.35-(y-1.12)*.18,y,0);radio.add(coil)}
+ const cableCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.47,.72,-.12),new THREE.Vector3(-.64,.64,-.2),new THREE.Vector3(-.66,.3,-.12),new THREE.Vector3(-.45,.22,.05)]);
+ const cable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,24,.018,6,false),rubber);radio.add(cable);
+ scene.add(radio);questObjects.push(radio)
+}
 function enemyShot(e){
  const origin=new THREE.Vector3(e.group.position.x,e.group.position.y+1.55,e.group.position.z);
  const target=new THREE.Vector3(camera.position.x,camera.position.y-.12,camera.position.z);
