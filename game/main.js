@@ -124,8 +124,29 @@ for(let x=-20;x<=20;x+=10){cylinder(x,.14,-6,.055,.055,12,metal,8).rotation.x=Ma
  bagMesh.count=index;bagMesh.castShadow=true;bagMesh.receiveShadow=true;
  bagMesh.instanceMatrix.needsUpdate=true;scene.add(bagMesh);
 }
-// Concrete barricades, roadblocks, crates and barrels.
-for(const [x,z,r] of [[-8,-2,0],[8,2,.3],[-3,9,-.2],[14,-2,.2],[-15,13,0]]){const b=box(x,.72,z,3.8,1.44,.9,darkConcrete);b.rotation.y=r;for(let k=-1;k<=1;k++)box(x+k*1.1,1.48,z, .16,.12,1,metal)}
+// Angled anti-vehicle concrete barriers with reflective hazard bands and steel lifting anchors.
+{
+ const profile=new THREE.Shape();
+ profile.moveTo(-1.9,0);profile.lineTo(1.9,0);profile.lineTo(1.48,1.42);profile.lineTo(-1.48,1.42);profile.closePath();
+ const barrierGeometry=new THREE.ExtrudeGeometry(profile,{depth:.9,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.035,bevelThickness:.035});
+ barrierGeometry.computeVertexNormals();
+ for(const [x,z,r] of [[-8,-2,0],[8,2,.3],[-3,9,-.2],[14,-2,.2],[-15,13,0]]){
+  const group=new THREE.Group();group.position.set(x,.035,z-.45);group.rotation.y=r;scene.add(group);
+  const body=new THREE.Mesh(barrierGeometry,darkConcrete);body.castShadow=true;body.receiveShadow=true;group.add(body);
+  for(const faceZ of [-.045,.945]){
+   for(let k=-1;k<=1;k++){
+    const stripe=new THREE.Mesh(new THREE.BoxGeometry(.22,.78,.035),warning);
+    stripe.position.set(k*1.02,.77,faceZ);stripe.rotation.z=-.28;stripe.castShadow=true;group.add(stripe);
+    const inset=new THREE.Mesh(new THREE.BoxGeometry(.045,.84,.04),metal);
+    inset.position.set(k*1.02+.13,.75,faceZ);inset.rotation.z=-.28;group.add(inset);
+   }
+  }
+  for(const anchorX of [-1.12,1.12]){
+   const foot=new THREE.Mesh(new THREE.BoxGeometry(.24,.12,.2),metal);foot.position.set(anchorX,1.47,.45);group.add(foot);
+   const loop=new THREE.Mesh(new THREE.TorusGeometry(.085,.018,7,16),rust);loop.position.set(anchorX,1.57,.45);group.add(loop);
+  }
+ }
+}
 for(let i=0;i<10;i++){let x=-17+(i*7.3)%34,z=-19+((i*11)%32);box(x,.65,z,1.25,1.3,1.2,wood);box(x,.66,z,.1,1.32,1.24,metal)}
 for(let i=0;i<8;i++){let x=-20+i*5.5;const barrel=cylinder(x,.7,4.5,.48,.48,1.4,rust,20);barrel.userData.kind='barrel';barrel.userData.hp=3;barrel.userData.quest=true;for(let y of [.25,1.12]){let hoop=cylinder(x,y,4.5,.5,.5,.09,metal,20)}}
 for(let i=0;i<7;i++){let x=-18+i*5.8;box(x,2.2,-8,.1,4.4,.1,metal);let lamp= new THREE.SpotLight(0xc9e4f1,38,34,Math.PI/7,.5,1.4);lamp.position.set(x,4.2,-8);lamp.target.position.set(x+3,0,3);scene.add(lamp,lamp.target);}
