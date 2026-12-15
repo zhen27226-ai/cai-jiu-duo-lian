@@ -104,7 +104,26 @@ for(const [x,z] of [[-18,-3],[18,-4],[-6,12],[8,11]]){box(x,.18,z,2.1,.18,1.45,w
 // Cable conduits and low utility lamps give the base a lived-in silhouette.
 for(let x=-20;x<=20;x+=10){cylinder(x,.14,-6,.055,.055,12,metal,8).rotation.x=Math.PI/2;const lamp=new THREE.PointLight(0xffb875,3.5,7,2);lamp.position.set(x,2.6,5);scene.add(lamp);box(x,2.55,5,.18,.12,.18,warning,false)}
 
-for(let i=0;i<12;i++){const x=-22+i*4.1;box(x,.55,-5.5,2.7,1.1,.8,sandbag);box(x,.55,13,2.7,1.1,.8,sandbag)}
+// Layered sandbag emplacements: individual staggered bags replace the two flat wall slabs.
+{
+ const bagGeometry=new THREE.SphereGeometry(1,16,12);
+ bagGeometry.scale(.76,.235,.34);
+ const bagMesh=new THREE.InstancedMesh(bagGeometry,sandbag,120);
+ const dummy=new THREE.Object3D();let index=0;
+ for(const wallZ of [-5.5,13]){
+  for(let course=0;course<2;course++){
+   for(let i=0;i<30;i++){
+    const x=-21.75+i*1.5+(course%2)*.75;
+    dummy.position.set(x,.25+course*.39,wallZ+(course%2)*.025);
+    dummy.rotation.set(0,(i%2?-.035:.035),0);
+    dummy.scale.set(1,1,1);dummy.updateMatrix();
+    bagMesh.setMatrixAt(index++,dummy.matrix);
+   }
+  }
+ }
+ bagMesh.count=index;bagMesh.castShadow=true;bagMesh.receiveShadow=true;
+ bagMesh.instanceMatrix.needsUpdate=true;scene.add(bagMesh);
+}
 // Concrete barricades, roadblocks, crates and barrels.
 for(const [x,z,r] of [[-8,-2,0],[8,2,.3],[-3,9,-.2],[14,-2,.2],[-15,13,0]]){const b=box(x,.72,z,3.8,1.44,.9,darkConcrete);b.rotation.y=r;for(let k=-1;k<=1;k++)box(x+k*1.1,1.48,z, .16,.12,1,metal)}
 for(let i=0;i<10;i++){let x=-17+(i*7.3)%34,z=-19+((i*11)%32);box(x,.65,z,1.25,1.3,1.2,wood);box(x,.66,z,.1,1.32,1.24,metal)}
