@@ -79,7 +79,7 @@ const towerLamp=new THREE.SpotLight(0xe8f2db,65,55,.28,.65,1.2);towerLamp.positi
 const weaponRoot=new THREE.Group();camera.add(weaponRoot);weaponRoot.position.set(.34,-.32,-.62);
 const weaponHipPosition=new THREE.Vector3(.34,-.32,-.62),weaponAimPosition=new THREE.Vector3(.06,-.245,-.49);
 const gunMetal=mat(0x20292e,.3,.82),polymer=mat(0x252d2c,.68,.05),rubber=mat(0x111718,.95),brass=mat(0xa77c42,.34,.72);
-let currentGun=0,weaponMeshes=[];
+let currentGun=0,weaponMeshes=[],weaponRecoil=0,weaponSway=0;
 function clearWeapon(){for(const m of weaponMeshes){weaponRoot.remove(m);m.geometry?.dispose()}weaponMeshes=[]}
 function gunPart(geo,material,x,y,z,rx=0,ry=0,rz=0){let m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;weaponRoot.add(m);weaponMeshes.push(m);return m}
 function makeWeapon(){
@@ -261,9 +261,10 @@ function makeEnemy(x,z,type='rifle'){
  p(new THREE.SphereGeometry(.18,20,14,0,Math.PI*2,0,Math.PI*.62),enemyMats.helmet,0,2.06,0);
  p(new THREE.TorusGeometry(.15,.018,8,24),gunMetal,0,2.02,0);
  e(gunMetal,0,1.98,.14,.07,.045,.045);
- const armL=c(uniform,-.39,1.34,.02,.085,.37,.18),armR=c(uniform,.39,1.34,.02,.085,.37,-.18);
- const legL=c(enemyMats.pants,-.16,.48,0,.105,.48),legR=c(enemyMats.pants,.16,.48,0,.105,.48);
- for(const side of [-1,1]){e(rubber,side*.16,.105,.025,.13,.09,.23);e(metal,side*.16,.58,.13,.12,.13,.055);e(uniform,side*.39,1.57,0,.14,.15,.14);e(metal,side*.42,1.34,.1,.09,.11,.07);e(enemyMats.skin,side*.4,1.06,.07,.065,.075,.065)}
+ const makePivotLimb=(ma,x,y,r,len)=>{const pivot=new THREE.Group();pivot.position.set(x,y,0);g.add(pivot);const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,5,12),ma);mesh.position.y=-len*.43;mesh.castShadow=true;mesh.receiveShadow=true;pivot.add(mesh);return pivot};
+ const armL=makePivotLimb(uniform,-.39,1.55,.085,.37),armR=makePivotLimb(uniform,.39,1.55,.085,.37);
+ const legL=makePivotLimb(enemyMats.pants,-.16,.78,.105,.48),legR=makePivotLimb(enemyMats.pants,.16,.78,.105,.48);
+ for(const side of [-1,1]){const boot=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),rubber);boot.scale.set(.13,.09,.23);boot.position.set(side*.16,.105,.025);boot.castShadow=true;g.add(boot);e(metal,side*.16,.58,.13,.12,.13,.055);e(uniform,side*.39,1.57,0,.14,.15,.14);e(metal,side*.42,1.34,.1,.09,.11,.07);e(enemyMats.skin,side*.4,1.06,.07,.065,.075,.065)}
  // Tactical vest, segmented magazine pouches, belt, radio and backpack.
  p(new THREE.CapsuleGeometry(heavy?.31:.25,.38,5,12),heavy?enemyMats.heavy:gunMetal,0,1.31,.17);
  p(new THREE.BoxGeometry(.32,.1,.055),metal,0,1.48,.31);
@@ -301,7 +302,7 @@ function start(mode=false){setAiming(false);training=mode;playing=true;document.
 const questObjects=[];
 function makeTarget(x,z){const g=new THREE.Group();g.position.set(x,0,z);g.userData.trainingTarget=true;scene.add(g);limb(g,metal,.12,1.7,.12,0,.85,0);limb(g,mat(0xe3dfcf),.95,1.15,.12,0,1.7,0);for(let r of [.18,.34,.48]){const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.025,6,32),new THREE.MeshBasicMaterial({color:0xb84735}));ring.position.set(0,1.7,.08);g.add(ring)}questObjects.push(g);return g}
 function setAiming(value){aiming=!!value;document.body.classList.toggle('aiming',aiming);document.querySelector('#aim').classList.toggle('active',aiming);camera.fov=aiming?(currentGun===3?28:48):76;camera.updateProjectionMatrix();}
-function shoot(){if(!playing||reloading||performance.now()-lastShot<([170,650,240,920][currentGun]))return;if(ammo<=0){showMessage('弹匣已空，换弹！');return}lastShot=performance.now();ammo--;flash=.09;const recoil=[.012,.045,.025,.065][currentGun];pitch=Math.max(-1.25,Math.min(1.25,pitch+(cameraShakeEnabled?(Math.random()-.5)*recoil:0)));weaponRoot.position.z=-.62+recoil*2;setTimeout(()=>weaponRoot.position.z=-.62,75);updateHUD();document.querySelector('#muzzle').classList.add('on');setTimeout(()=>document.querySelector('#muzzle').classList.remove('on'),65);
+function shoot(){if(!playing||reloading||performance.now()-lastShot<([170,650,240,920][currentGun]))return;if(ammo<=0){showMessage('弹匣已空，换弹！');return}lastShot=performance.now();ammo--;flash=.09;const recoil=[.012,.045,.025,.065][currentGun];pitch=Math.max(-1.25,Math.min(1.25,pitch+(cameraShakeEnabled?(Math.random()-.5)*recoil:0)));weaponRecoil=Math.min(.14,weaponRecoil+recoil*2.4);updateHUD();document.querySelector('#muzzle').classList.add('on');setTimeout(()=>document.querySelector('#muzzle').classList.remove('on'),65);
  const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);ray.far=70;
  const targets=[...enemies.filter(e=>e.alive).map(e=>e.group),...questObjects];const hits=ray.intersectObjects(targets,true);
  if(hits.length){let root=hits[0].object;while(root.parent&&!enemies.some(e=>e.group===root)&&!questObjects.includes(root))root=root.parent;let e=enemies.find(e=>e.group===root);if(e){const dmg=[42,85,50,180][currentGun];e.hp-=dmg;e.hit=.12;e.hpfill.scale.x=Math.max(0,e.hp/e.max);score+=5;if(e.hp<=0){e.alive=false;scene.remove(e.group);kills++;score+=e.type==='renpengcheng'?500:100;showMessage(e.type==='renpengcheng'?'任鹏程已击败！隐藏任务完成！':'目标清除');if(e.type==='renpengcheng'){end(true,'隐藏任务完成：任鹏程已被击败')}else if(!training&&enemies.every(x=>!x.alive)){if(wave===1){secretStep=1;showMessage('第一波结束：战场上有红色燃料桶，试着击中它三次')}nextWave() }else if(training&&enemies.every(x=>!x.alive)){for(const p of [[-6,-7],[0,-10],[6,-7],[0,1]])makeTarget(p[0],p[1]);showMessage('靶子已重置，继续练习')}}}
@@ -324,15 +325,15 @@ function enemyShot(e){
  if(Math.random()<chance){health-=e.type==='heavy'?8:e.type==='scout'?4:6;damage=.22;updateHUD();if(health<=0)end(false,'你被敌军火力击倒。得分 '+score)}
 }
 function animate(t){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),time=t*.001;
- weaponRoot.position.lerp(aiming?weaponAimPosition:weaponHipPosition,1-Math.exp(-dt*13));
+ weaponRecoil=Math.max(0,weaponRecoil-dt*.72);weaponSway+=(Math.hypot(move.f,move.s)>.05?dt*7:dt*2);const weaponTarget=aiming?weaponAimPosition:weaponHipPosition;weaponRoot.position.x+=(weaponTarget.x+Math.sin(weaponSway)*.006*(aiming?0.25:1)-weaponRoot.position.x)*(1-Math.exp(-dt*13));weaponRoot.position.y+=(weaponTarget.y+Math.abs(Math.cos(weaponSway))*.004*(aiming?0.2:1)-weaponRoot.position.y)*(1-Math.exp(-dt*13));weaponRoot.position.z+=(weaponTarget.z+weaponRecoil-weaponRoot.position.z)*(1-Math.exp(-dt*20));
  if(playing){if(fireLoop)shoot();const inputLen=Math.hypot(move.f,move.s),inputScale=Math.min(1,inputLen),normF=inputLen>1?move.f/inputLen:move.f,normS=inputLen>1?move.s/inputLen:move.s,speed=(keysRun?6.5:4.3)*dt*inputScale;let dx=(-Math.sin(yaw)*normF+Math.cos(yaw)*normS)*speed,dz=(-Math.cos(yaw)*normF+Math.sin(yaw)*normS)*speed;if(!blocked(camera.position.x+dx,camera.position.z))camera.position.x+=dx;if(!blocked(camera.position.x,camera.position.z+dz))camera.position.z+=dz;walkT+=dt*inputScale*7;if(jumpVelocity!==0){playerY+=jumpVelocity*dt;jumpVelocity-=14*dt;if(playerY<=1.72){playerY=1.72;jumpVelocity=0}}else{const targetY=crouching?1.08:1.72;playerY+=(targetY-playerY)*(1-Math.exp(-dt*18))}camera.position.y=playerY+Math.sin(walkT)*.022*inputScale*(playerY<1.5?0:1);camera.rotation.set(pitch,yaw,0);
- for(const e of enemies){if(!e.alive)continue;const g=e.group,dx=camera.position.x-g.position.x,dz=camera.position.z-g.position.z,dist=Math.hypot(dx,dz);e.phase+=dt*5;g.rotation.y=Math.atan2(dx,dz);
+ for(const e of enemies){if(!e.alive)continue;const g=e.group,dx=camera.position.x-g.position.x,dz=camera.position.z-g.position.z,dist=Math.hypot(dx,dz);e.phase+=dt*(dist>2.2?7:2.2);g.rotation.y=Math.atan2(dx,dz);g.position.y=Math.abs(Math.sin(e.phase))*(dist>2.2?.045:.012);if(e.hit>0){e.hit=Math.max(0,e.hit-dt);g.rotation.x=-Math.sin(e.hit/0.12*Math.PI)*.09}else g.rotation.x=0;
  if(e.type!=='training'&&dist>2.2){
    const preferred=e.type==='scout'?7:e.type==='heavy'?5:9;
    if(dist>preferred){let sp=(e.type==='heavy'?1.15:e.type==='scout'?2.65:1.65)*dt;let nx=g.position.x+dx/dist*sp,nz=g.position.z+dz/dist*sp;if(!blocked(nx,nz)){g.position.x=nx;g.position.z=nz}}
    e.attack-=dt;
    if(dist<30&&e.attack<=0){enemyShot(e);e.attack=e.type==='scout'?1.35:e.type==='heavy'?2.4:1.9}
-   e.legL.rotation.x=Math.sin(e.phase)*.38;e.legR.rotation.x=-Math.sin(e.phase)*.38;e.armL.rotation.x=-Math.sin(e.phase)*.18;e.armR.rotation.x=Math.sin(e.phase)*.18;
+   e.legL.rotation.x=Math.sin(e.phase)*.48;e.legR.rotation.x=-Math.sin(e.phase)*.48;e.armL.rotation.x=-.35-Math.sin(e.phase)*.16;e.armR.rotation.x=-.48+Math.sin(e.phase)*.12;
  }else if(e.type!=='training'&&dist<2.4){e.attack-=dt;if(e.attack<=0){health-=e.type==='heavy'?13:7;damage=.28;e.attack=1.1;updateHUD();if(health<=0)end(false,'你被敌军击倒。得分 '+score)}}}
  }
  // subtle flames and flickering illumination
