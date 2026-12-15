@@ -626,10 +626,32 @@ function playShotSound(power=1){const ctx=ensureAudio();if(!ctx||masterVolume<=0
 function playReloadSound(){const ctx=ensureAudio();if(!ctx||masterVolume<=0)return;const now=ctx.currentTime;[0,.16,.42].forEach((delay,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=[620,420,760][i];g.gain.setValueAtTime(.0001,now+delay);g.gain.exponentialRampToValueAtTime(.045*masterVolume,now+delay+.008);g.gain.exponentialRampToValueAtTime(.0001,now+delay+.055);o.connect(g);g.connect(ctx.destination);o.start(now+delay);o.stop(now+delay+.06)})}
 
 const colliders=[];
-function addCollider(x,z,w,d){colliders.push(new THREE.Box3(new THREE.Vector3(x-w/2,0,z-d/2),new THREE.Vector3(x+w/2,3.5,z+d/2)))}
-for(const [x,z,w,d] of [[-13,-12,15,5],[12,-14,13,6],[-20,5,7,9],[19,7,9,8],[0,-25,24,4],[-8,-2,3.8,.9],[8,2,3.8,.9],[-3,9,3.8,.9],[14,-2,3.8,.9],[-15,13,3.8,.9]])addCollider(x,z,w,d);
+function addCollider(x,z,w,d,rotation=0){
+ const c=Math.cos(rotation),s=Math.sin(rotation),hw=w/2,hd=d/2;
+ const extentX=Math.abs(c)*hw+Math.abs(s)*hd,extentZ=Math.abs(s)*hw+Math.abs(c)*hd;
+ const box=new THREE.Box3(new THREE.Vector3(x-extentX,0,z-extentZ),new THREE.Vector3(x+extentX,3.5,z+extentZ));
+ box.userData={x,z,halfW:hw,halfD:hd,cos:c,sin:s};
+ colliders.push(box);return box;
+}
+for(const [x,z,w,d] of [[-13,-12,15,5],[12,-14,13,6],[-20,5,7,9],[19,7,9,8],[0,-25,24,4]])addCollider(x,z,w,d);
+for(const [x,z,r] of [[-8,-2,0],[8,2,.3],[-3,9,-.2],[14,-2,.2],[-15,13,0]])addCollider(x,z,3.8,.9,r);
+addCollider(.375,-5.5,45,.72);
+addCollider(.375,13,45,.72);
+for(const [x,z] of [[-18,-3],[18,-4],[-6,12],[8,11]])addCollider(x,z,2.1,1.45);
+for(let i=0;i<10;i++){const x=-17+(i*7.3)%34,z=-19+((i*11)%32);addCollider(x,z,1.25,1.2)}
+for(let i=0;i<8;i++){if(i===2)continue;addCollider(-20+i*5.5,4.5,.98,.98)}
+addCollider(-11,10,4,2.1,.24);
+for(const x of [-17,-12])for(const z of [-20,-17])addCollider(x,z,.28,.28);
 const playerRadius=.36;
-function blocked(x,z){if(Math.abs(x)>24||z>19||z< -29)return true;const p=new THREE.Vector3(x,1,z);return colliders.some(b=>p.x>b.min.x-playerRadius&&p.x<b.max.x+playerRadius&&p.z>b.min.z-playerRadius&&p.z<b.max.z+playerRadius)}
+function blocked(x,z,radius=playerRadius){
+ if(Math.abs(x)>24-radius||z>19-radius||z< -29+radius)return true;
+ return colliders.some(b=>{
+  const q=b.userData,dx=x-q.x,dz=z-q.z;
+  const lx=q.cos*dx-q.sin*dz,lz=q.sin*dx+q.cos*dz;
+  const cx=Math.max(-q.halfW,Math.min(q.halfW,lx)),cz=Math.max(-q.halfD,Math.min(q.halfD,lz));
+  return (lx-cx)*(lx-cx)+(lz-cz)*(lz-cz)<radius*radius;
+ });
+}
 function showMessage(t){const el=document.querySelector('#message');el.textContent=t;el.classList.add('show');clearTimeout(showMessage.timer);showMessage.timer=setTimeout(()=>el.classList.remove('show'),2100)}
 function start(mode=false){setAiming(false);training=mode;playing=true;document.querySelector('#pause').classList.add('hidden');document.querySelector('#settings').classList.add('hidden');health=100;score=0;wave=mode?0:1;kills=0;currentGun=0;ammo=30;ammoStore=[30,6,30,5];clearTimeout(reloadTimer);fireLoop=false;move.f=0;move.s=0;damage=0;hitDirTimer=0;perfSkip=3;perfFrames=0;perfTime=0;crouching=false;playerY=1.72;jumpVelocity=0;camera.position.set(0,1.72,7);yaw=0;pitch=0;camera.rotation.set(0,0,0);secretStep=0;barrelHits=0;radioHits=0;reloading=false;makeWeapon();for(const o of questObjects)scene.remove(o);questObjects.length=0;makeQuestProps();if(mode){for(const p of [[-6,-7],[0,-10],[6,-7],[0,1]])makeTarget(p[0],p[1])}else spawnWave(5);document.querySelector('#menu').classList.add('hidden');document.querySelector('#end').classList.add('hidden');updateHUD();showMessage(mode?'训练场已就绪：练习移动、瞄准和射击':'行动开始：清除第一波敌军')}
 const questObjects=[];
