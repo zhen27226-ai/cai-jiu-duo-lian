@@ -325,7 +325,7 @@ function enemyShot(e){
 }
 function animate(t){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),time=t*.001;
  weaponRoot.position.lerp(aiming?weaponAimPosition:weaponHipPosition,1-Math.exp(-dt*13));
- if(playing){if(fireLoop)shoot();const speed=(keysRun?6.5:4.3)*dt,fx=Math.sin(yaw),fz=-Math.cos(yaw);let dx=(-Math.sin(yaw)*move.f+Math.cos(yaw)*move.s)*speed,dz=(-Math.cos(yaw)*move.f+Math.sin(yaw)*move.s)*speed;if(!blocked(camera.position.x+dx,camera.position.z))camera.position.x+=dx;if(!blocked(camera.position.x,camera.position.z+dz))camera.position.z+=dz;walkT+=dt*(Math.abs(move.f)+Math.abs(move.s))*7;camera.position.y=1.72+Math.sin(walkT)*.025*(Math.abs(move.f)+Math.abs(move.s));camera.rotation.set(pitch,yaw,0);
+ if(playing){if(fireLoop)shoot();const inputLen=Math.hypot(move.f,move.s),inputScale=Math.min(1,inputLen),normF=inputLen>1?move.f/inputLen:move.f,normS=inputLen>1?move.s/inputLen:move.s,speed=(keysRun?6.5:4.3)*dt*inputScale;let dx=(-Math.sin(yaw)*normF+Math.cos(yaw)*normS)*speed,dz=(-Math.cos(yaw)*normF+Math.sin(yaw)*normS)*speed;if(!blocked(camera.position.x+dx,camera.position.z))camera.position.x+=dx;if(!blocked(camera.position.x,camera.position.z+dz))camera.position.z+=dz;walkT+=dt*inputScale*7;camera.position.y=1.72+Math.sin(walkT)*.025*inputScale;camera.rotation.set(pitch,yaw,0);
  for(const e of enemies){if(!e.alive)continue;const g=e.group,dx=camera.position.x-g.position.x,dz=camera.position.z-g.position.z,dist=Math.hypot(dx,dz);e.phase+=dt*5;g.rotation.y=Math.atan2(dx,dz);
  if(e.type!=='training'&&dist>2.2){
    const preferred=e.type==='scout'?7:e.type==='heavy'?5:9;
