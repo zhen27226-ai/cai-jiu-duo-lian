@@ -28,7 +28,8 @@ jobs:
           mkdir -p www
           cp game/index.html www/index.html
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 three esbuild
+          npx esbuild game/main.js --bundle --minify --format=iife --outfile=www/app.bundle.js
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.ironwall.lastdefense",
