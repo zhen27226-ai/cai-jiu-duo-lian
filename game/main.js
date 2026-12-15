@@ -24,6 +24,15 @@ const fill=new THREE.DirectionalLight(0x8db9d8,1.1);fill.position.set(14,9,-18);
 
 const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const concrete=mat(0x68716e),darkConcrete=mat(0x3e4948),floorMat=mat(0x555b56),sandbag=mat(0x77745e),metal=mat(0x313c40,.38,.8),rust=mat(0x874b36,.7,.3),glass= new THREE.MeshStandardMaterial({color:0x9db9c0,metalness:.65,roughness:.18}),wood=mat(0x59483a);
+function makeConcreteMap(){
+ const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');
+ ctx.fillStyle='#858985';ctx.fillRect(0,0,256,256);
+ for(let i=0;i<5200;i++){const v=90+Math.random()*100;ctx.fillStyle='rgba('+v+','+v+','+v+','+(Math.random()*.12)+')';ctx.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*2,1+Math.random()*2)}
+ const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(3,3);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+}
+concrete.map=makeConcreteMap();concrete.needsUpdate=true;
+darkConcrete.map=concrete.map;darkConcrete.needsUpdate=true;
+floorMat.map=concrete.map;floorMat.needsUpdate=true;
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),floorMat);ground.rotation.x=-Math.PI/2;ground.position.y=0;ground.receiveShadow=true;scene.add(ground);
 const grid=new THREE.GridHelper(100,80,0x77817a,0x68716b);grid.position.y=.012;grid.material.transparent=true;grid.material.opacity=.13;scene.add(grid);
 
@@ -31,9 +40,20 @@ function box(x,y,z,w,h,d,material,cast=true){const m=new THREE.Mesh(new THREE.Bo
 function cylinder(x,y,z,r1,r2,h,material,segments=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 function building(x,z,w,h,d,seed=0){
  box(x,h/2,z,w,h,d,concrete);
- for(let y=1.2;y<h-0.4;y+=1.65){for(let xx=-w/2+.7;xx<w/2-.3;xx+=2.4){let win=box(x+xx,y,z-d/2-.015,.95,.78,.04,glass,false);}}
+ // Recessed window bays with frames, sills and lintels create architectural depth.
+ for(let y=1.35;y<h-.65;y+=1.9){for(let xx=-w/2+1;xx<w/2-.55;xx+=2.8){
+   box(x+xx,y,z-d/2-.035,1.18,1.02,.10,darkConcrete,false);
+   box(x+xx,y,z-d/2-.095,.92,.72,.045,glass,false);
+   box(x+xx,y-.43,z-d/2-.13,1.08,.09,.12,metal,false);
+   box(x+xx,y+.43,z-d/2-.13,1.08,.08,.12,darkConcrete,false);
+ }}
  for(let xx=-w/2;xx<=w/2;xx+=2.8)box(x+xx,.14,z,w<5?.12:.16,.28,d+.12,darkConcrete,false);
- for(let k=0;k<4;k++){let xx=x-w*.42+(k/3)*w;box(xx,h*.5,z-d/2-.04,.09,h*.9,.08,darkConcrete,false)}
+ for(let k=0;k<4;k++){let xx=x-w*.42+(k/3)*w;box(xx,h*.5,z-d/2-.04,.12,h*.94,.12,darkConcrete,false)}
+ box(x,h-.12,z,w+.28,.24,d+.28,metal,false);
+ box(x,.28,z,w+.12,.34,d+.12,darkConcrete,false);
+ box(x-w*.28,1.15,z-d/2-.075,1.25,2.3,.12,wood,false);
+ box(x-w*.28,1.15,z-d/2-.15,.08,2.3,.06,metal,false);
+ for(let vent=0;vent<4;vent++)box(x+w*.28+(vent%2)*.48,h*.72+Math.floor(vent/2)*.22,z-d/2-.09,.34,.07,.08,metal,false);
 }
 building(-13,-12,15,10,5);building(12,-14,13,13,6);building(-20,5,7,7,9);building(19,7,9,8,8);building(0,-25,24,15,4);
 for(let i=0;i<12;i++){const x=-22+i*4.1;box(x,.55,-5.5,2.7,1.1,.8,sandbag);box(x,.55,13,2.7,1.1,.8,sandbag)}
@@ -89,6 +109,15 @@ function makeEnemy(x,z,type='rifle'){
  limb(g,gunMetal,.45,.06,.45,0,1.97,0);
  const armL=limb(g,bodyMat,.19,.72,.2,-.42,1.28,0),armR=limb(g,bodyMat,.19,.72,.2,.42,1.28,0);
  const legL=limb(g,enemyMats.pants,.23,.76,.26,-.18,.42,0),legR=limb(g,enemyMats.pants,.23,.76,.26,.18,.42,0);
+ // Boots, knee pads, shoulder armor, webbing and a field pack improve silhouette.
+ for(const sx of [-1,1]){
+   limb(g,rubber,.27,.20,.38,sx*.18,.10,-.035);
+   limb(g,metal,.27,.22,.12,sx*.18,.55,-.16);
+   limb(g,bodyMat,.29,.22,.32,sx*.39,1.63,0);
+   limb(g,metal,.18,.20,.16,sx*.42,1.31,-.17);
+ }
+ limb(g,wood,.42,.62,.20,0,1.28,.27);
+ for(let p=0;p<3;p++)limb(g,metal,.13,.18,.12,(p-1)*.17,1.25,-.205);
  limb(g,gunMetal,.13,.13,.58,.18,1.35,-.28).rotation.x=-.12;
  limb(g,gunMetal,.09,.09,.68,.18,1.35,-.75);
  if(isHeavy){limb(g,metal,.9,.22,.48,0,1.52,0);limb(g,enemyMats.heavy,.3,.32,.35,0,2.17,0)}
