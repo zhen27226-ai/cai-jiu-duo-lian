@@ -30,6 +30,7 @@ jobs:
           cp game/icon.svg www/icon.svg
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 three esbuild
+          npm ls three esbuild || true
           npx esbuild game/main.js --bundle --minify --format=iife --outfile=www/app.bundle.js
           cat > capacitor.config.json <<'EOF'
           {
@@ -163,3 +164,11 @@ jobs:
         with:
           name: 铁壁行动-安卓安装包
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Fail the run if the self-test saw a script error
+        if: always()
+        run: |
+          if [ -f artifacts/ironwall-runtime-check.txt ] && grep -q '"PAGE:' artifacts/ironwall-runtime-check.txt; then
+            echo "::error::游戏脚本在运行自检中报错（APK 已生成，但游戏可能无法启动）"
+            cat artifacts/ironwall-runtime-check.txt
+            exit 1
+          fi
