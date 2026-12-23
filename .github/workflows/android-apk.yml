@@ -87,8 +87,8 @@ jobs:
       - name: 设置版本号
         run: |
           G=android/app/build.gradle
-          sed -i 's/versionCode 1$/versionCode 7/; s/versionName "1.0"/versionName "2.5"/' $G
-          grep -q 'versionName "2.5"' $G
+          sed -i 's/versionCode 1$/versionCode 8/; s/versionName "1.0"/versionName "2.6"/' $G
+          grep -q 'versionName "2.6"' $G
 
       - name: 请求最高屏幕刷新率
         run: |
